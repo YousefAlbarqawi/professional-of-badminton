@@ -246,13 +246,13 @@ is actually blocked on, which is not the same as what is unchecked here.
 
 ## Where each store stands
 
-|           | Google Play            | App Store                      |
-| --------- | ---------------------- | ------------------------------ |
-| App id    | `4976185065492171480`  | `6807263224`                   |
-| Submitted | published 09-01, live  | 1.0 build 7 up, not resent yet |
-| Track     | Closed testing — Alpha | production, manual release     |
-| Countries | Jordan                 | Jordan                         |
-| Release   | as soon as approved    | held until you release it      |
+|           | Google Play            | App Store                       |
+| --------- | ---------------------- | ------------------------------- |
+| App id    | `4976185065492171480`  | `6807263224`                    |
+| Submitted | published 09-01, live  | 1.0 build 7, waiting for review |
+| Track     | Closed testing — Alpha | production, manual release      |
+| Countries | Jordan                 | Jordan                          |
+| Release   | as soon as approved    | held until you release it       |
 
 ### The App Store rejection, 2026-09-02
 
@@ -412,6 +412,16 @@ out of real navigators and presses the button.
 **iOS build 7**, from branch `guest-browse-5-1-1`, EAS build
 `e899aa77-7989-4aa0-bd13-03809aab47ce`, uploaded to App Store Connect. Build 5
 is superseded and build 6 was cancelled.
+
+**Resubmitted 2026-09-05.** Reply posted in Resolution Center (the fourth
+message on submission `ca1b92ce`) describing guest mode, then the version sent
+back: `WAITING_FOR_REVIEW`, build 7 attached, item `READY_FOR_REVIEW`.
+
+The resubmit button on the submission page is **disabled** after a rejection
+and stays that way however much you edit. What enables it is **Update Review**
+on the version page, which marks the version _Ready for Review_ and routes back
+to the submission — only then does _Resubmit to App Review_ become clickable.
+Two pages, in that order, and the first one gives no hint that it is the gate.
 
 **Two traps found doing it.**
 
