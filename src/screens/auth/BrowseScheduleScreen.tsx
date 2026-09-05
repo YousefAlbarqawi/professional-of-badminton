@@ -39,9 +39,10 @@ import { isPastReservationCutoff } from '@/features/sessions/sessionState';
 import type { PlayerSession } from '@/features/sessions/types';
 import { nowInAmman } from '@/lib/time';
 import { useTheme } from '@/theme';
-import type { AuthStackParamList } from '@/app/types';
+import type { GuestScheduleStackParamList } from '@/app/types';
+import { useGuestSignIn } from '@/app/useGuestSignIn';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'BrowseSchedule'>;
+type Props = NativeStackScreenProps<GuestScheduleStackParamList, 'BrowseSchedule'>;
 
 interface Section {
   dayKey: string;
@@ -55,13 +56,12 @@ export const BrowseScheduleScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const schedule = useGuestSchedule();
+  const { goToSignIn } = useGuestSignIn();
 
   const openSession = useCallback(
     (sessionId: string): void => navigation.navigate('BrowseSessionDetail', { sessionId }),
     [navigation],
   );
-
-  const goToSignIn = useCallback((): void => navigation.navigate('SignIn'), [navigation]);
 
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<PlayerSession>): React.ReactElement => (

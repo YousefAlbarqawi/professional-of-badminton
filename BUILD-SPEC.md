@@ -1848,18 +1848,24 @@ An assistant coach sees the admin tabs but with a reduced permission set: he can
 - Language toggle in the top corner, Arabic default
 - No WhatsApp affordance here, since a stranger has no reason to message the coach
 
-### 14.1a Browse without an account
+### 14.1a Guest mode
 
-Added after App Review rejected version 1.0 under guideline 5.1.1(v): "the app requires users to register or log in to access features that are not account based". The schedule is that feature. This is the smallest thing that answers it — the catalogue, and only the catalogue.
+Added after App Review rejected version 1.0 under guideline 5.1.1(v): "the app requires users to register or log in to access features that are not account based". The first answer was a single browse screen; the client rejected it because the News tab was then empty, and asked instead for a mode — *Enter as guest* on 14.1 opens the app proper, with all four tabs present and the account-based parts asking for a sign-in where a player would act.
 
-Two screens, both in the signed-out stack, reached from the *Browse sessions* button on 14.1:
+The guest tree is 14.0's player tree, tab for tab, icon for icon, in the same order. Signing in changes what the tabs can do, not where anything is.
 
-- **Browse schedule.** 14.6 exactly: the same 5 day window, the same grouping by day, the same sticky day headers, the same session card. Three things are absent, because each needs an `auth.uid()` and a guest has none — the *You are booked* chip, the player's own custom rate (the card shows the session's list price), and any route into a booking. A footer offers *Sign in*.
-- **Browse session detail.** 14.7's summary card only: venue, area, map link, when, duration, courts, price, occupancy bar. **No attendee section at any level** — a guest has no visibility level, and `get_session_attendees` refuses the anonymous role. In place of 14.7's eight action states, one button: *Sign in*, because all eight describe a relationship between a player and a session and a guest has none.
+| Tab | What a guest gets |
+|---|---|
+| Schedule | 14.6 and 14.7 in full: the 5 day window, day grouping, venue, time, duration, courts, price, occupancy, map link. No *You are booked* chip, no custom rate (the list price is shown), **no attendee section at any level**, and no booking. *Reserve* is a push to Sign in. |
+| My bookings | Nothing to show. A reservation and its credits belong to an account, so this tab explains that and offers *Sign in* and *Create account*. |
+| News | 14.11 in full — the coach's notices, reverse chronological, unread dots, detail view, WhatsApp. Read state stays device-local, so the dots work without an account. |
+| Profile | The language switch, which needs no account, plus *Sign in* and *Create account*. No name, email, phone, notification state, subscriptions or account deletion — a guest has none of them. |
 
-Reserving, the waiting list, My bookings, News, Profile and account deletion all stay behind the wall. They are account based and 5.1.1 permits exactly that.
+Everything that writes stays behind the wall: reserving, the waiting list, cancelling, uploading a payment screenshot, and account deletion. 5.1.1 permits exactly that — those are account based.
 
-The reads these two screens make are the only ones the anonymous role is granted; see section 7.3's amendment and `20260905123428_public_session_browse.sql`.
+**Navigation.** The whole tree is one screen of the signed-out stack rather than a fourth tree under RootNavigator, because a guest *is* signed out. That is also what makes every sign-in prompt inside it work: `SignIn` is not a route in the tab navigator, so React Navigation walks up and finds it in the stack above. See `useGuestSignIn`.
+
+**What the anonymous role may read** is section 7.3's amendment, and is the whole of it: active venues, the 5 day session window, that window's occupancy, and the undeleted notices. No profile, booking, waitlist entry, payment, subscription, credit, device token or audit row, and no attendee list.
 
 ### 14.2 Sign up
 
@@ -2459,7 +2465,11 @@ Build in this order. Each phase ends with the stated acceptance criteria demonst
 
 > **Amended after the first App Store submission.** This originally read "an anonymous role can read nothing", and every policy in migration 0012 was scoped `TO authenticated` to make that true. App Review rejected version 1.0 under guideline 5.1.1(v) — a sign-in wall in front of features that are not account based — and the sessions list is the feature meant: what the academy runs, where, when and for how much is a catalogue, not a member's private data.
 >
-> The anonymous role now reads exactly three things, added by `20260905123428_public_session_browse.sql`: active `venues`, `session_instances` in the same today..today+4 window a player sees excluding cancelled, and `v_public_session_occupancy`, which is that window's three integers per session. Nothing else anywhere — no profile, no booking, no waitlist entry, no payment, no announcement, no attendee list, and `get_session_attendees` still refuses it. `supabase/tests/anonymous.test.ts` proves both halves. The app side is 14.1a.
+> The anonymous role now reads exactly four things. From `20260905123428_public_session_browse.sql`: active `venues`, `session_instances` in the same today..today+4 window a player sees excluding cancelled, and `v_public_session_occupancy`, which is that window's three integers per session. From `20260905160000_public_announcements.sql`: `v_public_announcements`, the undeleted notices without their author — a view rather than a policy precisely because RLS is row level and a policy would have left `author_id` selectable.
+>
+> Nothing else anywhere: no profile, no booking, no waitlist entry, no payment, no subscription, no credit, no device token, no audit row, and `get_session_attendees` still refuses it. The `announcements` table itself stays shut; the guest reads the view. `supabase/tests/anonymous.test.ts` proves both halves. The app side is 14.1a.
+>
+> The second amendment is a product decision as much as a technical one, and it was the client's: the coach's notices become readable by anyone holding the publishable key, which is every copy of the app.
 
 ### Phase 2, auth
 
