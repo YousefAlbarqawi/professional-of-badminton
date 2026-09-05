@@ -249,7 +249,7 @@ is actually blocked on, which is not the same as what is unchecked here.
 |           | Google Play            | App Store                      |
 | --------- | ---------------------- | ------------------------------ |
 | App id    | `4976185065492171480`  | `6807263224`                   |
-| Submitted | published 09-01, live  | 1.0, rejected 09-05 — 5.1.1(v) |
+| Submitted | published 09-01, live  | 1.0 build 7 up, not resent yet |
 | Track     | Closed testing — Alpha | production, manual release     |
 | Countries | Jordan                 | Jordan                         |
 | Release   | as soon as approved    | held until you release it      |
