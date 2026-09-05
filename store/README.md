@@ -344,6 +344,45 @@ This needs a new build and a resubmit; it is not a metadata change. The demo
 account was verified working against `pob-prod` while diagnosing, so nothing
 about sign-in needs touching.
 
+#### What was done, 2026-09-05
+
+- **Migration applied to `pob-prod` first**, before the build was submitted,
+  per the rule at the top of this checklist. It went through the management
+  API, which stamps its own version, so the repository's copy was renamed to
+  the version it assigned — `20260905123428_public_session_browse.sql`. This is
+  the same drift `align_migration_versions` had to clean up in the first pass,
+  handled at the time instead of afterwards: `supabase migration list --linked`
+  now shows all 45 migrations agreeing local to remote, nothing pending either
+  side.
+- **The boundary was verified against prod, not only locally.** As the
+  anonymous key: `venues` 2 rows, `session_instances` 8 rows spanning exactly
+  2026-09-05..09-09 and nothing either side, `v_public_session_occupancy` 8
+  rows. `profiles`, `bookings`, `waitlist_entries`, `payment_proofs`,
+  `balance_entries`, `player_subscriptions`, `credit_transactions`,
+  `announcements`, `device_tokens`, `audit_log` and `packages` all 0 rows;
+  `v_session_occupancy` and `v_session_financials` both 401 / SQLSTATE 42501;
+  `get_session_attendees` 401. The app's own embedded select
+  (`venues!inner(...)`) was run as anon too, because an inner join under RLS is
+  the thing most likely to pass a test and return nothing in production. It
+  returns all 8 with the venue populated in both languages.
+- **iOS build 5**, from commit `0f5e7b5` on branch `guest-browse-5-1-1`, EAS
+  build `4197cd98-abac-46b9-8524-ad545e2493f1`. Uploaded to App Store Connect.
+
+**Two traps found doing it.**
+
+`eas submit --non-interactive` fails with "You need to specify the archive
+source" — the flag it wants is `--id <build-id>` or `--latest`. Interactively
+it asks; non-interactively it will not guess.
+
+**Do not grep a Hermes bundle to check a string shipped.** `main.jsbundle` is
+bytecode, and a plain `grep -F` finds nothing — not the new strings and not
+`welcome-sign-in` either, which has been in the app since phase 2. That looks
+exactly like a build that missed the change. Use `strings -a` for ASCII, and
+search the UTF-8 text encoded as **UTF-16LE** for Arabic, which is how Hermes
+stores non-ASCII. Checked that way, build 5 carries `welcome-browse`,
+`BrowseSchedule`, `BrowseSessionDetail`, `browse-session-card`,
+`v_public_session_occupancy` and both Arabic strings.
+
 **Play is not blocked on Google, it is blocked on testers.** This is a Personal
 developer account, and Google requires twelve testers opted in to a _closed_
 test for fourteen continuous days before it will grant production access.
