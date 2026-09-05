@@ -49,19 +49,25 @@ export type GuestAnnouncementsStackParamList = {
   GuestAnnouncementDetail: { announcementId: string };
 };
 
+/** 14.1a. One screen each; there is nowhere to push to without an account. */
+export type GuestBookingsStackParamList = { GuestBookings: undefined };
+export type GuestProfileStackParamList = { GuestProfile: undefined };
+
 /**
  * 14.1a. The player's four tabs, in the same order and with the same icons, so
  * that signing in changes what the tabs can do rather than where they are.
  *
- * My bookings and Profile are single screens rather than stacks: everything
- * they would push to — booking detail, subscriptions, delete account — needs
- * an account, so there is nowhere to go from either.
+ * All four are stacks, including the two that hold a single screen and have
+ * nowhere to push to. That is not ceremony: every tab in the app draws its own
+ * `ScreenHeader` and hides the navigator's, and a bare screen here would get
+ * the default tab header instead — a drawn title, on a bar this app
+ * deliberately keeps empty, on two tabs out of four.
  */
 export type GuestTabParamList = {
   ScheduleTab: NavigatorScreenParams<GuestScheduleStackParamList> | undefined;
-  MyBookingsTab: undefined;
+  MyBookingsTab: NavigatorScreenParams<GuestBookingsStackParamList> | undefined;
   Announcements: NavigatorScreenParams<GuestAnnouncementsStackParamList> | undefined;
-  ProfileTab: undefined;
+  ProfileTab: NavigatorScreenParams<GuestProfileStackParamList> | undefined;
 };
 
 export type ProfileStackParamList = {

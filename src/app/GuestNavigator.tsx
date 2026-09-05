@@ -34,6 +34,8 @@ import { colors } from '@/theme';
 import { ScreenHeader } from './ScreenHeader';
 import type {
   GuestAnnouncementsStackParamList,
+  GuestBookingsStackParamList,
+  GuestProfileStackParamList,
   GuestScheduleStackParamList,
   GuestTabParamList,
 } from './types';
@@ -72,6 +74,8 @@ function makeTabBarIcon(
 const Tabs = createBottomTabNavigator<GuestTabParamList>();
 const ScheduleStack = createNativeStackNavigator<GuestScheduleStackParamList>();
 const AnnouncementsStack = createNativeStackNavigator<GuestAnnouncementsStackParamList>();
+const BookingsStack = createNativeStackNavigator<GuestBookingsStackParamList>();
+const ProfileStack = createNativeStackNavigator<GuestProfileStackParamList>();
 
 const stackScreenOptions = {
   headerStyle: { backgroundColor: colors.bg },
@@ -122,6 +126,40 @@ const GuestAnnouncementsNavigator: React.FC = () => {
   );
 };
 
+/**
+ * One screen, wrapped so it gets `ScreenHeader` like every other tab in the
+ * app. Without the stack the bottom-tab navigator draws its own header, with a
+ * title — which no other bar in this app has.
+ */
+const GuestBookingsNavigator: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <BookingsStack.Navigator screenOptions={stackScreenOptions}>
+      <BookingsStack.Screen
+        name="GuestBookings"
+        component={GuestBookingsScreen}
+        options={{ title: t('bookings.title') }}
+      />
+    </BookingsStack.Navigator>
+  );
+};
+
+/** The same, for Profile. */
+const GuestProfileNavigator: React.FC = () => {
+  const { t } = useTranslation();
+
+  return (
+    <ProfileStack.Navigator screenOptions={stackScreenOptions}>
+      <ProfileStack.Screen
+        name="GuestProfile"
+        component={GuestProfileScreen}
+        options={{ title: t('profile.title') }}
+      />
+    </ProfileStack.Navigator>
+  );
+};
+
 export const GuestNavigator: React.FC = () => {
   const { t } = useTranslation();
 
@@ -148,9 +186,10 @@ export const GuestNavigator: React.FC = () => {
       />
       <Tabs.Screen
         name="MyBookingsTab"
-        component={GuestBookingsScreen}
+        component={GuestBookingsNavigator}
         options={{
           title: t('tabs.bookings'),
+          headerShown: false,
           tabBarIcon: makeTabBarIcon('MyBookingsTab'),
         }}
       />
@@ -165,9 +204,10 @@ export const GuestNavigator: React.FC = () => {
       />
       <Tabs.Screen
         name="ProfileTab"
-        component={GuestProfileScreen}
+        component={GuestProfileNavigator}
         options={{
           title: t('tabs.profile'),
+          headerShown: false,
           tabBarIcon: makeTabBarIcon('ProfileTab'),
         }}
       />
