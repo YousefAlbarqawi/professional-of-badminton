@@ -4,7 +4,7 @@ import { SESSIONS, VENUES } from './helpers/fixtures';
 /**
  * What the anonymous role may and may not read. Phase 1, section 20, as
  * amended by `20260905123428_public_session_browse.sql` and
- * `20260905160000_public_announcements.sql`.
+ * `20260905131146_public_announcements.sql`.
  *
  * The assertion used to be "a psql session as an anonymous role can read
  * nothing", and every policy in 0012 was scoped TO authenticated to make that
