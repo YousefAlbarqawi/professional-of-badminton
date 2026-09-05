@@ -73,6 +73,11 @@
     "signOutTitle": "Sign out?",
     "signOutBody": "You will need your email and password to sign in again."
   },
+  "browse": {
+    "browseSessions": "Browse sessions",
+    "signInToReserveHint": "Sign in to reserve a spot.",
+    "reserveNeedsAccount": "Reserving a spot needs an account."
+  },
   "profile": {
     "title": "Profile",
     "details": "Your details",

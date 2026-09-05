@@ -1,25 +1,30 @@
 import { anonClient, type Client } from './helpers/clients';
-import { SESSIONS } from './helpers/fixtures';
+import { SESSIONS, VENUES } from './helpers/fixtures';
 
 /**
- * "A psql session as an anonymous role can read nothing." Phase 1, section 20.
+ * What the anonymous role may and may not read. Phase 1, section 20, as
+ * amended by `20260905123428_public_session_browse.sql`.
  *
- * Every policy in 0012 is scoped TO authenticated, so a table returns an empty
- * set rather than an error: there is simply no policy that matches. The views
- * are a different mechanism — SELECT is revoked from anon outright — so those
- * come back as a permission error. Both are proven here, because a test that
- * accepted either would pass against a table that had accidentally been
- * granted and returned rows on a different day.
+ * The assertion used to be "a psql session as an anonymous role can read
+ * nothing", and every policy in 0012 was scoped TO authenticated to make that
+ * true. App Review rejected version 1.0 under guideline 5.1.1(v) — a sign-in
+ * wall in front of features that are not account based — so the anonymous role
+ * now reads the five day session window, and the two things needed to render
+ * it, and still nothing else anywhere.
+ *
+ * Both halves are proven, and the deny half is proven two ways because the two
+ * mechanisms fail differently: a table with no matching policy returns an empty
+ * set, a view with SELECT revoked returns a permission error. A test that
+ * accepted either would pass against a table that had accidentally been granted
+ * and returned rows on a different day.
  */
 
 const TABLES = [
   'profiles',
-  'venues',
   'venue_night_costs',
   'consumable_costs',
   'coach_fee_rates',
   'session_templates',
-  'session_instances',
   'bookings',
   'waitlist_entries',
   'payment_proofs',
@@ -79,6 +84,87 @@ describe('the anonymous role', () => {
       session_id: SESSIONS.open,
       player_id: '33333333-3333-4333-8333-000000000030',
     });
+    expect(error).not.toBeNull();
+  });
+});
+
+/**
+ * The hole deliberately cut in the above, and its exact edges. Guideline
+ * 5.1.1(v) asks for the catalogue, so the catalogue is what it gets: the same
+ * window `session_instances_select_window` gives a player, minus the disjunct
+ * that depends on having bookings.
+ */
+describe('the anonymous role, browsing sessions', () => {
+  let anon: Client;
+
+  beforeAll(() => {
+    anon = anonClient();
+  });
+
+  it('reads active venues', async () => {
+    const { data, error } = await anon.from('venues').select('id, name_en, is_active');
+
+    expect(error).toBeNull();
+    expect(data?.length).toBeGreaterThan(0);
+    expect(data?.every((row) => row.is_active)).toBe(true);
+    expect(data?.map((row) => row.id)).toContain(VENUES.khalda);
+  });
+
+  it('reads a session inside the five day window', async () => {
+    const { data, error } = await anon
+      .from('session_instances')
+      .select('id')
+      .eq('id', SESSIONS.open)
+      .maybeSingle();
+
+    expect(error).toBeNull();
+    expect(data?.id).toBe(SESSIONS.open);
+  });
+
+  it.each([
+    ['beyond the window', SESSIONS.outsideWindow],
+    ['cancelled', SESSIONS.cancelled],
+    ['in the past', SESSIONS.pastWithOwnBooking],
+  ])('cannot read a session %s', async (_label, sessionId) => {
+    const { data, error } = await anon
+      .from('session_instances')
+      .select('id')
+      .eq('id', sessionId)
+      .maybeSingle();
+
+    expect(error).toBeNull();
+    expect(data).toBeNull();
+  });
+
+  it('reads occupancy for a session in the window, and only integers', async () => {
+    const { data, error } = await anon
+      .from('v_public_session_occupancy')
+      .select('session_id, capacity, taken, remaining')
+      .eq('session_id', SESSIONS.open)
+      .maybeSingle();
+
+    expect(error).toBeNull();
+    expect(data?.session_id).toBe(SESSIONS.open);
+    expect(typeof data?.taken).toBe('number');
+    expect(typeof data?.remaining).toBe('number');
+  });
+
+  it.each([SESSIONS.outsideWindow, SESSIONS.cancelled, SESSIONS.pastWithOwnBooking])(
+    'has no occupancy row for %s',
+    async (sessionId) => {
+      const { data, error } = await anon
+        .from('v_public_session_occupancy')
+        .select('session_id')
+        .eq('session_id', sessionId)
+        .maybeSingle();
+
+      expect(error).toBeNull();
+      expect(data).toBeNull();
+    },
+  );
+
+  it('still cannot see who is coming', async () => {
+    const { error } = await anon.rpc('get_session_attendees', { p_session_id: SESSIONS.open });
     expect(error).not.toBeNull();
   });
 });

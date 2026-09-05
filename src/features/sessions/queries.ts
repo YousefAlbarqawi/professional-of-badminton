@@ -50,6 +50,16 @@ export const sessionKeys = {
   attendees: (sessionId: string) => ['sessions', 'attendees', sessionId] as const,
   bookingProfile: (userId: string) => ['sessions', 'bookingProfile', userId] as const,
   venues: (locale: Locale) => ['venues', locale] as const,
+  /**
+   * A guest's reads are cached apart from a member's on purpose. They come
+   * from a different occupancy view and, once he signs in, the same session
+   * has a rate and a booked chip that his guest copy never had. Sharing a key
+   * would hand the freshly signed-in player the anonymous answer.
+   */
+  guestRange: (from: string, to: string, locale: Locale) =>
+    ['sessions', 'guest', 'range', { from, to, locale }] as const,
+  guestDetail: (sessionId: string, locale: Locale) =>
+    ['sessions', 'guest', 'detail', sessionId, locale] as const,
 };
 
 function useLocale(): Locale {
@@ -171,6 +181,56 @@ function toPlayerSession(
   };
 }
 
+/**
+ * The same five days, for somebody who has not signed in. 14.1a.
+ *
+ * App Review rejected 1.0 under guideline 5.1.1(v): what the academy runs is
+ * not account based, so it may not sit behind the sign-in wall. This is that
+ * schedule — the same window, the same grouping, the same card.
+ *
+ * What it deliberately does not ask for: the booked chip and the player's own
+ * rate. Both need a `auth.uid()` and a guest has none, so the two queries
+ * `usePlayerSchedule` runs alongside the sessions are simply absent here
+ * rather than conditional inside it. A guest therefore sees the session's list
+ * price, which is what a stranger should see.
+ */
+export function useGuestSchedule(): PlayerScheduleResult {
+  const now = useMemo(() => nowInAmman(), []);
+  const range = useMemo(() => playerWindowRange(now), [now]);
+  const locale = useLocale();
+
+  const sessions = useQuery({
+    queryKey: sessionKeys.guestRange(range.from, range.to, locale),
+    queryFn: () => fetchSessionsInRange(range, locale, 'guest'),
+    refetchInterval: SCHEDULE_POLL_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+  });
+
+  const days = useMemo<SessionDay<PlayerSession>[]>(() => {
+    if (sessions.data === undefined) return [];
+
+    const visible = sessions.data.filter((session) =>
+      isVisibleOnPlayerSchedule(session, nowInAmman()),
+    );
+
+    return groupByAmmanDay(
+      visible.map((session) => toPlayerSession(session, undefined, undefined)),
+    );
+  }, [sessions.data]);
+
+  return {
+    days,
+    isPending: sessions.isPending,
+    isError: sessions.isError,
+    isFetching: sessions.isFetching,
+    error: sessions.error,
+    refetch: () => {
+      void sessions.refetch();
+    },
+  };
+}
+
 /** One session, for the detail screen. */
 export function useSession(sessionId: string): UseQueryResult<Session, Error> {
   const locale = useLocale();
@@ -178,6 +238,16 @@ export function useSession(sessionId: string): UseQueryResult<Session, Error> {
   return useQuery({
     queryKey: sessionKeys.detail(sessionId, locale),
     queryFn: () => fetchSession(sessionId, locale),
+  });
+}
+
+/** One session, for a guest. The read a signed-out visitor is allowed. */
+export function useGuestSession(sessionId: string): UseQueryResult<Session, Error> {
+  const locale = useLocale();
+
+  return useQuery({
+    queryKey: sessionKeys.guestDetail(sessionId, locale),
+    queryFn: () => fetchSession(sessionId, locale, 'guest'),
   });
 }
 

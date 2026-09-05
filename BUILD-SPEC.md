@@ -1844,9 +1844,22 @@ An assistant coach sees the admin tabs but with a reduced permission set: he can
 ### 14.1 Welcome
 
 - Logo centred on the dark background, wordmark below
-- Two buttons: *Sign in*, *Create account*
+- Two buttons: *Sign in*, *Create account*, and — see 14.1a — a third, *Browse sessions*
 - Language toggle in the top corner, Arabic default
 - No WhatsApp affordance here, since a stranger has no reason to message the coach
+
+### 14.1a Browse without an account
+
+Added after App Review rejected version 1.0 under guideline 5.1.1(v): "the app requires users to register or log in to access features that are not account based". The schedule is that feature. This is the smallest thing that answers it — the catalogue, and only the catalogue.
+
+Two screens, both in the signed-out stack, reached from the *Browse sessions* button on 14.1:
+
+- **Browse schedule.** 14.6 exactly: the same 5 day window, the same grouping by day, the same sticky day headers, the same session card. Three things are absent, because each needs an `auth.uid()` and a guest has none — the *You are booked* chip, the player's own custom rate (the card shows the session's list price), and any route into a booking. A footer offers *Sign in*.
+- **Browse session detail.** 14.7's summary card only: venue, area, map link, when, duration, courts, price, occupancy bar. **No attendee section at any level** — a guest has no visibility level, and `get_session_attendees` refuses the anonymous role. In place of 14.7's eight action states, one button: *Sign in*, because all eight describe a relationship between a player and a session and a guest has none.
+
+Reserving, the waiting list, My bookings, News, Profile and account deletion all stay behind the wall. They are account based and 5.1.1 permits exactly that.
+
+The reads these two screens make are the only ones the anonymous role is granted; see section 7.3's amendment and `20260905123428_public_session_browse.sql`.
 
 ### 14.2 Sign up
 
@@ -2442,7 +2455,11 @@ Build in this order. Each phase ends with the stated acceptance criteria demonst
 - Seed data from Section 22
 - Generated TypeScript types committed
 
-**Done when:** a psql session as an anonymous role can read nothing; as a level 0 player can read only counts and his own rows; as a level 2 player can read names; as an admin can read everything except report views; as the coach can read everything. Automated integration tests prove each.
+**Done when:** a psql session as an anonymous role can read the 5 day session window and nothing else; as a level 0 player can read only counts and his own rows; as a level 2 player can read names; as an admin can read everything except report views; as the coach can read everything. Automated integration tests prove each.
+
+> **Amended after the first App Store submission.** This originally read "an anonymous role can read nothing", and every policy in migration 0012 was scoped `TO authenticated` to make that true. App Review rejected version 1.0 under guideline 5.1.1(v) — a sign-in wall in front of features that are not account based — and the sessions list is the feature meant: what the academy runs, where, when and for how much is a catalogue, not a member's private data.
+>
+> The anonymous role now reads exactly three things, added by `20260905123428_public_session_browse.sql`: active `venues`, `session_instances` in the same today..today+4 window a player sees excluding cancelled, and `v_public_session_occupancy`, which is that window's three integers per session. Nothing else anywhere — no profile, no booking, no waitlist entry, no payment, no announcement, no attendee list, and `get_session_attendees` still refuses it. `supabase/tests/anonymous.test.ts` proves both halves. The app side is 14.1a.
 
 ### Phase 2, auth
 

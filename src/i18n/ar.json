@@ -73,6 +73,11 @@
     "signOutTitle": "تسجيل الخروج؟",
     "signOutBody": "ستحتاج إلى بريدك الإلكتروني وكلمة المرور لتسجيل الدخول مرة أخرى."
   },
+  "browse": {
+    "browseSessions": "تصفّح الحصص",
+    "signInToReserveHint": "سجّل الدخول لحجز مكان.",
+    "reserveNeedsAccount": "حجز مكان يحتاج إلى حساب."
+  },
   "profile": {
     "title": "الملف الشخصي",
     "details": "بياناتك",
