@@ -1628,3 +1628,33 @@ splash.
 **Not verified on a device.** The repair only shows on a genuinely fresh
 install, which is exactly the case a simulator pass driving screen by screen
 never re-enters. Delete the app and launch once, in Arabic, to see it.
+
+---
+
+## Raised in the second submission pass
+
+### `authTrigger.test.ts` has one red case, and it is not from this pass
+
+Found while verifying the 5.1.1(v) work: `npm run test:db` is **550 of 551**,
+and the one failure is `duplicate registration › is refused, so 14.2 can offer
+a way to sign in instead`. It expects an error from a second `signUp` on an
+address that already exists and gets `null`.
+
+**Confirmed not caused by the guest browse change.** The two new `TO anon`
+policies and `v_public_session_occupancy` were dropped from the local database
+and the case fails identically without them; it is GoTrue's behaviour, not
+this repository's.
+
+It is the same behaviour `store/README.md` already records from the App Review
+screen recording: re-submitting the signup form for an address that exists but
+is unconfirmed does not insert, it resends the code — so `handle_new_user`
+never fires again and the profile keeps the names typed the first time. The
+test asserts the old contract.
+
+**What closing it costs.** Deciding which behaviour 14.2 actually wants. If a
+duplicate registration should be refused, that is a check before `signUp` and
+the test stands. If GoTrue's resend is the wanted behaviour, then 14.2's "offer
+a way to sign in instead" needs rewording, the test needs inverting, and the
+name-keeps-the-first-attempt bug needs its own fix — which is the one a player
+hits by typoing a name and resubmitting before confirming. It belongs in 1.0.1
+either way; nothing about it blocks the current submission.
