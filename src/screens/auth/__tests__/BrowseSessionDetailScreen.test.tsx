@@ -18,6 +18,13 @@ import { BrowseSessionDetailScreen } from '../BrowseSessionDetailScreen';
 
 jest.mock('@/lib/supabase');
 
+const mockGoToSignIn = jest.fn();
+const mockGoToSignUp = jest.fn();
+
+jest.mock('@/app/useGuestSignIn', () => ({
+  useGuestSignIn: () => ({ goToSignIn: mockGoToSignIn, goToSignUp: mockGoToSignUp }),
+}));
+
 const mockUseGuestSession = jest.fn();
 
 jest.mock('@/features/sessions/queries', () => ({
@@ -121,7 +128,7 @@ describe('the one action', () => {
 
     await fireEvent.press(screen.getByTestId('browse-session-sign-in'));
 
-    expect(navigate).toHaveBeenCalledWith('SignIn');
+    expect(mockGoToSignIn).toHaveBeenCalled();
   });
 
   it('reads through the guest query, which is the only one anon may run', async () => {

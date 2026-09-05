@@ -65,12 +65,12 @@ describe('14.1, what the screen offers', () => {
   // 14.1a. App Review rejected 1.0 under guideline 5.1.1(v), so there has to
   // be a way past this screen without an account. If this button ever goes
   // missing the app is back to the state Apple refused.
-  it('offers a way in without an account, and it reaches the schedule', async () => {
+  it('offers a way in without an account, and it opens the guest app', async () => {
     const screen = await renderScreen();
 
     await fireEvent.press(screen.getByTestId('welcome-browse'));
 
-    expect(navigate).toHaveBeenCalledWith('BrowseSchedule');
+    expect(navigate).toHaveBeenCalledWith('Guest');
   });
 
   it('switches language from the corner, before anybody has signed in. 16.1', async () => {
@@ -86,7 +86,7 @@ describe('14.1, what the screen offers', () => {
 
     expect(screen.getByText('تسجيل الدخول')).toBeTruthy();
     expect(screen.getByText('إنشاء حساب')).toBeTruthy();
-    expect(screen.getByText('تصفّح الحصص')).toBeTruthy();
+    expect(screen.getByText('الدخول كضيف')).toBeTruthy();
     expect(screen.getByTestId('welcome-subtitle').children.join('')).toBe('احجز مكانك كل أسبوع');
   });
 });

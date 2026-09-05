@@ -15,6 +15,7 @@
  * `publish_announcement` (migration 0035).
  */
 import { supabase } from '@/lib/supabase';
+import type { Audience } from '@/lib/audience';
 import type { Locale } from '@/lib/money';
 import { parseInstant } from '@/lib/time';
 
@@ -47,16 +48,29 @@ function toAnnouncement(row: AnnouncementRow): Announcement {
  * not because of a filter written on the phone — 7.3 is the boundary and a
  * client-side `is_deleted = false` would be presentation dressed as security.
  */
-export async function fetchAnnouncements(): Promise<Announcement[]> {
-  const { data, error } = await supabase
-    .from('announcements')
-    .select('id, body, language, published_at, push_sent_at')
-    .eq('is_deleted', false)
-    .order('published_at', { ascending: false })
-    .limit(200);
+export async function fetchAnnouncements(audience: Audience = 'member'): Promise<Announcement[]> {
+  const columns = 'id, body, language, published_at, push_sent_at';
+
+  // Two spellings of one read, rather than one with the relation in a
+  // variable: the generated types put tables and views under separate `from`
+  // overloads, so a union of the two names matches neither. The guest view has
+  // no `is_deleted` to filter on either — the predicate is compiled into it.
+  const { data, error } =
+    audience === 'guest'
+      ? await supabase
+          .from('v_public_announcements')
+          .select(columns)
+          .order('published_at', { ascending: false })
+          .limit(200)
+      : await supabase
+          .from('announcements')
+          .select(columns)
+          .eq('is_deleted', false)
+          .order('published_at', { ascending: false })
+          .limit(200);
 
   if (error) throw error;
-  return (data as AnnouncementRow[]).map(toAnnouncement);
+  return (data as unknown as AnnouncementRow[]).map(toAnnouncement);
 }
 
 /**
@@ -66,16 +80,24 @@ export async function fetchAnnouncements(): Promise<Announcement[]> {
  * explicit that a soft delete "does not recall the push", so this is a real
  * arrival and the screen has to say something rather than spin.
  */
-export async function fetchAnnouncement(id: string): Promise<Announcement | null> {
-  const { data, error } = await supabase
-    .from('announcements')
-    .select('id, body, language, published_at, push_sent_at')
-    .eq('id', id)
-    .eq('is_deleted', false)
-    .maybeSingle();
+export async function fetchAnnouncement(
+  id: string,
+  audience: Audience = 'member',
+): Promise<Announcement | null> {
+  const columns = 'id, body, language, published_at, push_sent_at';
+
+  const { data, error } =
+    audience === 'guest'
+      ? await supabase.from('v_public_announcements').select(columns).eq('id', id).maybeSingle()
+      : await supabase
+          .from('announcements')
+          .select(columns)
+          .eq('id', id)
+          .eq('is_deleted', false)
+          .maybeSingle();
 
   if (error) throw error;
-  return data === null ? null : toAnnouncement(data as AnnouncementRow);
+  return data === null ? null : toAnnouncement(data as unknown as AnnouncementRow);
 }
 
 /**

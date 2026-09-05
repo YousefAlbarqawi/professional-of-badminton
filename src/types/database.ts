@@ -933,6 +933,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "push_jobs_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_announcements"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "push_jobs_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
@@ -1596,6 +1603,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      v_public_announcements: {
+        Row: {
+          body: string | null
+          id: string | null
+          language: string | null
+          published_at: string | null
+          push_sent_at: string | null
+        }
+        Insert: {
+          body?: string | null
+          id?: string | null
+          language?: string | null
+          published_at?: string | null
+          push_sent_at?: string | null
+        }
+        Update: {
+          body?: string | null
+          id?: string | null
+          language?: string | null
+          published_at?: string | null
+          push_sent_at?: string | null
+        }
+        Relationships: []
       }
       v_public_session_occupancy: {
         Row: {

@@ -3,14 +3,15 @@ import { SESSIONS, VENUES } from './helpers/fixtures';
 
 /**
  * What the anonymous role may and may not read. Phase 1, section 20, as
- * amended by `20260905123428_public_session_browse.sql`.
+ * amended by `20260905123428_public_session_browse.sql` and
+ * `20260905160000_public_announcements.sql`.
  *
  * The assertion used to be "a psql session as an anonymous role can read
  * nothing", and every policy in 0012 was scoped TO authenticated to make that
  * true. App Review rejected version 1.0 under guideline 5.1.1(v) — a sign-in
  * wall in front of features that are not account based — so the anonymous role
- * now reads the five day session window, and the two things needed to render
- * it, and still nothing else anywhere.
+ * now reads the five day session window, the two things needed to render it,
+ * and the coach's notices — and still nothing else anywhere.
  *
  * Both halves are proven, and the deny half is proven two ways because the two
  * mechanisms fail differently: a table with no matching policy returns an empty
@@ -165,6 +166,45 @@ describe('the anonymous role, browsing sessions', () => {
 
   it('still cannot see who is coming', async () => {
     const { error } = await anon.rpc('get_session_attendees', { p_session_id: SESSIONS.open });
+    expect(error).not.toBeNull();
+  });
+});
+
+/**
+ * The notices, which the client asked to work in guest mode rather than sit
+ * behind the wall. The `announcements` table itself stays shut — it is still
+ * in the deny list above — and the guest reads a view instead, so what is
+ * tested here is the view's edges: the soft delete, and the author it leaves
+ * out.
+ */
+describe('the anonymous role, reading the notices', () => {
+  let anon: Client;
+
+  beforeAll(() => {
+    anon = anonClient();
+  });
+
+  it('reads the published ones', async () => {
+    const { data, error } = await anon
+      .from('v_public_announcements')
+      .select('id, body, language, published_at');
+
+    expect(error).toBeNull();
+    expect(data?.length).toBe(2);
+  });
+
+  it('cannot see one the coach pulled', async () => {
+    const { data, error } = await anon.from('v_public_announcements').select('body');
+
+    expect(error).toBeNull();
+    expect(data?.map((row) => row.body)).not.toContain('Draft that was pulled.');
+  });
+
+  // The reason this is a view and not a policy on the table: RLS is row level,
+  // so a policy would have left the author id selectable.
+  it('cannot ask who wrote one', async () => {
+    const { error } = await anon.from('v_public_announcements').select('author_id');
+
     expect(error).not.toBeNull();
   });
 });

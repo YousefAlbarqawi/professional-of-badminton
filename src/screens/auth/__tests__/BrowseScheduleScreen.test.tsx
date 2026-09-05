@@ -19,6 +19,13 @@ import { BrowseScheduleScreen } from '../BrowseScheduleScreen';
 
 jest.mock('@/lib/supabase');
 
+const mockGoToSignIn = jest.fn();
+const mockGoToSignUp = jest.fn();
+
+jest.mock('@/app/useGuestSignIn', () => ({
+  useGuestSignIn: () => ({ goToSignIn: mockGoToSignIn, goToSignUp: mockGoToSignUp }),
+}));
+
 const mockUseGuestSchedule = jest.fn();
 
 jest.mock('@/features/sessions/queries', () => ({
@@ -149,6 +156,6 @@ describe('where it can go', () => {
     const screen = await renderScreen();
     await fireEvent.press(screen.getByTestId('browse-schedule-sign-in'));
 
-    expect(navigate).toHaveBeenCalledWith('SignIn');
+    expect(mockGoToSignIn).toHaveBeenCalled();
   });
 });

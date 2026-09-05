@@ -10,14 +10,19 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 /**
- * The signed-out stack, which now carries a read-only copy of the schedule.
+ * The signed-out stack, which now carries the whole guest app inside it.
  *
- * `BrowseSchedule` and `BrowseSessionDetail` are 14.1a: App Review rejected
- * 1.0 under guideline 5.1.1(v) because the sessions list — a catalogue of what
- * the academy runs — sat behind the sign-in wall. They live here rather than
- * as a fourth tree under RootNavigator because a guest is signed out, and this
- * is the stack a signed-out person is already in; every route out of them
- * (Reserve, the waiting list) is `SignIn`, one push away.
+ * `Guest` is 14.1a. App Review rejected 1.0 under guideline 5.1.1(v) because
+ * everything sat behind the sign-in wall, and the client's answer was not a
+ * browse screen but a mode: *Enter as guest* opens the app proper, all four
+ * tabs present, with the account-based parts asking for a sign-in where a
+ * player would act instead.
+ *
+ * It is a nested navigator rather than a fourth tree under RootNavigator
+ * because a guest is signed out, and this is the stack a signed-out person is
+ * already in. That is also what makes every sign-in prompt inside it work: the
+ * route is not in the tab navigator, so React Navigation walks up to this
+ * stack and finds it here.
  */
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -25,8 +30,38 @@ export type AuthStackParamList = {
   SignUp: undefined;
   VerifyEmail: { email: string };
   ForgotPassword: { email?: string } | undefined;
+  Guest: NavigatorScreenParams<GuestTabParamList> | undefined;
+};
+
+/** 14.1a's schedule, which is 14.6 and 14.7 with the account parts removed. */
+export type GuestScheduleStackParamList = {
   BrowseSchedule: undefined;
   BrowseSessionDetail: { sessionId: string };
+};
+
+/**
+ * 14.1a's News tab. The same notices a player reads — the client asked for the
+ * tab to work rather than sit empty — through the one relation the anonymous
+ * role may select from.
+ */
+export type GuestAnnouncementsStackParamList = {
+  GuestAnnouncementList: undefined;
+  GuestAnnouncementDetail: { announcementId: string };
+};
+
+/**
+ * 14.1a. The player's four tabs, in the same order and with the same icons, so
+ * that signing in changes what the tabs can do rather than where they are.
+ *
+ * My bookings and Profile are single screens rather than stacks: everything
+ * they would push to — booking detail, subscriptions, delete account — needs
+ * an account, so there is nowhere to go from either.
+ */
+export type GuestTabParamList = {
+  ScheduleTab: NavigatorScreenParams<GuestScheduleStackParamList> | undefined;
+  MyBookingsTab: undefined;
+  Announcements: NavigatorScreenParams<GuestAnnouncementsStackParamList> | undefined;
+  ProfileTab: undefined;
 };
 
 export type ProfileStackParamList = {

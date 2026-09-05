@@ -11,6 +11,7 @@
  * nothing here and cost a migration.
  */
 import { supabase } from '@/lib/supabase';
+import type { Audience } from '@/lib/audience';
 import type { Fils, Locale } from '@/lib/money';
 import { parseInstant } from '@/lib/time';
 import { isTier, type Tier } from '@/lib/tiers';
@@ -59,17 +60,8 @@ interface SessionRow {
 
 const EMPTY_OCCUPANCY: Occupancy = { capacity: 0, taken: 0, remaining: 0 };
 
-/**
- * Who is asking. A guest holds no session at all — he has not signed in and is
- * not going to before he has seen what the academy runs (App Store guideline
- * 5.1.1(v), and the migration that opened the door for him).
- *
- * It changes exactly one thing about a read: which occupancy view it goes
- * through. Everything else is RLS's decision, as it always was. `member`
- * covers players and staff alike, because the policies already tell those two
- * apart and this file does not need to.
- */
-export type Audience = 'member' | 'guest';
+/** Re-exported so a caller reaching for a session read finds it here. */
+export type { Audience } from '@/lib/audience';
 
 /**
  * `v_session_occupancy` spans every session ever run and is revoked from the

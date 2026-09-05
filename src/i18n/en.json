@@ -74,9 +74,13 @@
     "signOutBody": "You will need your email and password to sign in again."
   },
   "browse": {
-    "browseSessions": "Browse sessions",
+    "enterAsGuest": "Enter as guest",
     "signInToReserveHint": "Sign in to reserve a spot.",
-    "reserveNeedsAccount": "Reserving a spot needs an account."
+    "reserveNeedsAccount": "Reserving a spot needs an account.",
+    "bookingsTitle": "Your reservations",
+    "bookingsNeedAccount": "Reservations and credits belong to an account. Sign in to see yours, or create one in a minute.",
+    "guestTitle": "You are browsing as a guest",
+    "guestBody": "Sign in to reserve a spot, use your subscription credits and get the coach’s announcements."
   },
   "profile": {
     "title": "Profile",

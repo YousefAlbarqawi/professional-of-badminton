@@ -29,23 +29,39 @@ import { relativeTime } from '@/features/announcements/relativeTime';
 import { isOfflineError } from '@/features/sessions/errors';
 import { formatSessionDate, nowInAmman } from '@/lib/time';
 import { useTheme } from '@/theme';
-import type { AnnouncementsStackParamList, MoreStackParamList } from '@/app/types';
+import type {
+  AnnouncementsStackParamList,
+  GuestAnnouncementsStackParamList,
+  MoreStackParamList,
+} from '@/app/types';
 
 /**
- * One screen, two stacks. 14.11 gives the player his own tab and 15.11 puts
- * the same detail view under the staff More stack; the route carries the same
- * param in both, and nothing on this screen depends on which navigator it is
- * inside. A second copy would be a second thing to keep in step.
+ * One screen, three stacks. 14.11 gives the player his own tab, 15.11 puts the
+ * same detail view under the staff More stack, and 14.1a adds the guest one;
+ * the route carries the same param in all three, and nothing about how this
+ * screen renders depends on which navigator it is inside. Copies would be
+ * copies to keep in step.
+ *
+ * The one thing that does differ is where the row is read from, because a
+ * guest holds no session and may only select from `v_public_announcements`.
+ * That is decided from the route name rather than passed in, and getting it
+ * wrong is visible rather than dangerous in either direction: a member reading
+ * the public view sees the same notice, and a guest reading the table sees
+ * nothing at all.
  */
 type Props =
   | NativeStackScreenProps<AnnouncementsStackParamList, 'AnnouncementDetail'>
-  | NativeStackScreenProps<MoreStackParamList, 'AnnouncementDetail'>;
+  | NativeStackScreenProps<MoreStackParamList, 'AnnouncementDetail'>
+  | NativeStackScreenProps<GuestAnnouncementsStackParamList, 'GuestAnnouncementDetail'>;
 
 export const AnnouncementDetailScreen: React.FC<Props> = ({ route }) => {
   const { announcementId } = route.params;
   const { t } = useTranslation();
   const theme = useTheme();
-  const announcement = useAnnouncement(announcementId);
+  const announcement = useAnnouncement(
+    announcementId,
+    route.name === 'GuestAnnouncementDetail' ? 'guest' : 'member',
+  );
   const { markRead } = useAnnouncementReadState();
 
   // Opening it from a notification never passed through the list, so this is

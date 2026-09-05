@@ -26,9 +26,10 @@ import type { Session } from '@/features/sessions/types';
 import { formatMoney } from '@/lib/money';
 import { formatSessionDate, formatSessionTimeRange } from '@/lib/time';
 import { useTheme } from '@/theme';
-import type { AuthStackParamList } from '@/app/types';
+import type { GuestScheduleStackParamList } from '@/app/types';
+import { useGuestSignIn } from '@/app/useGuestSignIn';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'BrowseSessionDetail'>;
+type Props = NativeStackScreenProps<GuestScheduleStackParamList, 'BrowseSessionDetail'>;
 
 interface FactRowProps {
   label: string;
@@ -45,12 +46,11 @@ const FactRow: React.FC<FactRowProps> = ({ label, value, testID }) => (
   </View>
 );
 
-export const BrowseSessionDetailScreen: React.FC<Props> = ({ navigation, route }) => {
+export const BrowseSessionDetailScreen: React.FC<Props> = ({ route }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const session = useGuestSession(route.params.sessionId);
-
-  const goToSignIn = useCallback((): void => navigation.navigate('SignIn'), [navigation]);
+  const { goToSignIn } = useGuestSignIn();
 
   const retry = useCallback((): void => {
     void session.refetch();
