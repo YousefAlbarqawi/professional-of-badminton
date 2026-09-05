@@ -368,6 +368,51 @@ about sign-in needs touching.
 - **iOS build 5**, from commit `0f5e7b5` on branch `guest-browse-5-1-1`, EAS
   build `4197cd98-abac-46b9-8524-ad545e2493f1`. Uploaded to App Store Connect.
 
+#### Then the client widened it, 2026-09-05
+
+Build 5 answered the guideline with a single browse screen reached from the
+welcome screen. The client's verdict on seeing it: the News tab was empty, and
+what he wanted was not a browse screen but a mode — _Enter as guest_ opening
+the app proper, "all the tabs just with limitations and places asking for sign
+in where needed". BUILD-SPEC 14.1a is rewritten to that, and it is what
+shipped as build 7.
+
+- **All four tabs**, in 14.0's order with 14.0's icons. Schedule is 14.6 and
+  14.7 without the booked chip, the custom rate, the attendee section or a way
+  to reserve. News is 14.11 in full. My bookings and Profile hold what a guest
+  can have — nothing, and the language switch — and each offers both ways to
+  get an account.
+- **A second migration**, `v_public_announcements`: the undeleted notices
+  without their author. A view and not a policy on `announcements`, because RLS
+  is row level and a policy would have left `author_id` selectable by anon.
+- **The notices are now public.** Anyone holding the publishable key — which is
+  every copy of the app — can read them without an account. That is the direct
+  cost of the News tab working in guest mode, it is the client's decision, and
+  it is recorded as one here, in the migration, and in 7.3.
+
+**Two defects caught by reading rather than running, both before submission.**
+
+_My bookings and Profile had the wrong header._ They were bare tab screens, and
+a bare tab screen gets the bottom-tab navigator's default header — with a drawn
+title, on a bar this app deliberately keeps empty, on two tabs out of four. Every
+other tab in the app, player and admin alike, wraps its content in a stack and
+hides the navigator's own. Worse in Arabic, where `ScreenHeader` exists because
+a control hosted in the native bar stops receiving taps under forced RTL. Build
+6 was cancelled over it and rebuilt as 7.
+
+_Sign-in from inside the guest tabs was unproven._ Every prompt a guest can
+reach calls `navigate('SignIn')` from within the tab tree, where that route
+does not exist; it works only because React Navigation walks up to the stack
+above. Runtime behaviour, invisible to the type checker, and invisible to every
+unit test here because they all mock the navigation prop — so if it were wrong,
+every sign-in button in guest mode would have been inert with nothing to show
+for it. `src/app/__tests__/useGuestSignIn.test.tsx` now builds the real nesting
+out of real navigators and presses the button.
+
+**iOS build 7**, from branch `guest-browse-5-1-1`, EAS build
+`e899aa77-7989-4aa0-bd13-03809aab47ce`, uploaded to App Store Connect. Build 5
+is superseded and build 6 was cancelled.
+
 **Two traps found doing it.**
 
 `eas submit --non-interactive` fails with "You need to specify the archive
