@@ -10,6 +10,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import type { NativeStackHeaderProps } from '@react-navigation/native-stack';
 
 import { PendingVerificationProvider } from '@/features/auth/pendingVerification';
+import { BrowseScheduleScreen } from '@/screens/auth/BrowseScheduleScreen';
+import { BrowseSessionDetailScreen } from '@/screens/auth/BrowseSessionDetailScreen';
 import { ForgotPasswordScreen } from '@/screens/auth/ForgotPasswordScreen';
 import { SignInScreen } from '@/screens/auth/SignInScreen';
 import { SignUpScreen } from '@/screens/auth/SignUpScreen';
@@ -70,6 +72,20 @@ export const AuthNavigator: React.FC = () => {
           name="ForgotPassword"
           component={ForgotPasswordScreen}
           options={{ title: t('auth.forgotTitle') }}
+        />
+        {/* 14.1a. The schedule a signed-out visitor may read, and the one
+            session detail he may open from it. App Store guideline 5.1.1(v):
+            what the academy runs is not account based, so it does not sit
+            behind the wall. Reserving still does. */}
+        <Stack.Screen
+          name="BrowseSchedule"
+          component={BrowseScheduleScreen}
+          options={{ title: t('schedule.title') }}
+        />
+        <Stack.Screen
+          name="BrowseSessionDetail"
+          component={BrowseSessionDetailScreen}
+          options={{ title: t('session.title') }}
         />
       </Stack.Navigator>
     </PendingVerificationProvider>

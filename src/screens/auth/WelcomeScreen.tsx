@@ -59,6 +59,7 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
 
   const goToSignIn = useCallback((): void => navigation.navigate('SignIn'), [navigation]);
   const goToSignUp = useCallback((): void => navigation.navigate('SignUp'), [navigation]);
+  const goToBrowse = useCallback((): void => navigation.navigate('BrowseSchedule'), [navigation]);
   const toggleLanguage = useCallback(
     (): void => changeLanguage(current === 'ar' ? 'en' : 'ar'),
     [changeLanguage, current],
@@ -118,6 +119,18 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
             variant="secondary"
             isFullWidth
             testID="welcome-sign-up"
+          />
+          {/* 14.1a, and the third element 14.1 did not have. App Review
+              rejected 1.0 under guideline 5.1.1(v): the sessions list is not
+              account based, so there has to be a way past this screen without
+              an account. Ghost, below the two real choices, because signing in
+              is still what most people opening this app came to do. */}
+          <Button
+            label={t('browse.browseSessions')}
+            onPress={goToBrowse}
+            variant="ghost"
+            isFullWidth
+            testID="welcome-browse"
           />
         </View>
       </View>

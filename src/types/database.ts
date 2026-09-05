@@ -177,6 +177,13 @@ export type Database = {
             foreignKeyName: "balance_entries_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "balance_entries_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
             referencedRelation: "v_session_costs"
             referencedColumns: ["session_id"]
           },
@@ -294,6 +301,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "session_instances"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
           },
           {
             foreignKeyName: "bookings_session_id_fkey"
@@ -557,6 +571,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "session_instances"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "locked_courts_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
           },
           {
             foreignKeyName: "locked_courts_session_id_fkey"
@@ -922,6 +943,13 @@ export type Database = {
             foreignKeyName: "push_jobs_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "push_jobs_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
             referencedRelation: "v_session_costs"
             referencedColumns: ["session_id"]
           },
@@ -1008,6 +1036,13 @@ export type Database = {
             foreignKeyName: "rotations_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "rotations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
             referencedRelation: "v_session_costs"
             referencedColumns: ["session_id"]
           },
@@ -1087,6 +1122,13 @@ export type Database = {
             foreignKeyName: "session_coaches_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "session_coaches_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
             referencedRelation: "v_session_costs"
             referencedColumns: ["session_id"]
           },
@@ -1148,6 +1190,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "session_instances"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_extra_costs_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
           },
           {
             foreignKeyName: "session_extra_costs_session_id_fkey"
@@ -1471,6 +1520,13 @@ export type Database = {
             foreignKeyName: "waitlist_entries_session_id_fkey"
             columns: ["session_id"]
             isOneToOne: false
+            referencedRelation: "v_public_session_occupancy"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "waitlist_entries_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
             referencedRelation: "v_session_costs"
             referencedColumns: ["session_id"]
           },
@@ -1540,6 +1596,15 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      v_public_session_occupancy: {
+        Row: {
+          capacity: number | null
+          remaining: number | null
+          session_id: string | null
+          taken: number | null
+        }
+        Relationships: []
       }
       v_session_costs: {
         Row: {
@@ -2408,3 +2473,4 @@ export const Constants = {
     },
   },
 } as const
+

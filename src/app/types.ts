@@ -9,12 +9,24 @@
  */
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+/**
+ * The signed-out stack, which now carries a read-only copy of the schedule.
+ *
+ * `BrowseSchedule` and `BrowseSessionDetail` are 14.1a: App Review rejected
+ * 1.0 under guideline 5.1.1(v) because the sessions list — a catalogue of what
+ * the academy runs — sat behind the sign-in wall. They live here rather than
+ * as a fourth tree under RootNavigator because a guest is signed out, and this
+ * is the stack a signed-out person is already in; every route out of them
+ * (Reserve, the waiting list) is `SignIn`, one push away.
+ */
 export type AuthStackParamList = {
   Welcome: undefined;
   SignIn: { email?: string } | undefined;
   SignUp: undefined;
   VerifyEmail: { email: string };
   ForgotPassword: { email?: string } | undefined;
+  BrowseSchedule: undefined;
+  BrowseSessionDetail: { sessionId: string };
 };
 
 export type ProfileStackParamList = {

@@ -59,6 +59,28 @@ interface SessionRow {
 
 const EMPTY_OCCUPANCY: Occupancy = { capacity: 0, taken: 0, remaining: 0 };
 
+/**
+ * Who is asking. A guest holds no session at all — he has not signed in and is
+ * not going to before he has seen what the academy runs (App Store guideline
+ * 5.1.1(v), and the migration that opened the door for him).
+ *
+ * It changes exactly one thing about a read: which occupancy view it goes
+ * through. Everything else is RLS's decision, as it always was. `member`
+ * covers players and staff alike, because the policies already tell those two
+ * apart and this file does not need to.
+ */
+export type Audience = 'member' | 'guest';
+
+/**
+ * `v_session_occupancy` spans every session ever run and is revoked from the
+ * anonymous role; `v_public_session_occupancy` is the same three integers with
+ * the five day window compiled in, and is the only one a guest may read.
+ */
+const OCCUPANCY_VIEW = {
+  member: 'v_session_occupancy',
+  guest: 'v_public_session_occupancy',
+} as const satisfies Record<Audience, string>;
+
 function toSession(row: SessionRow, locale: Locale, occupancy: Occupancy): Session {
   return {
     id: row.id,
@@ -90,12 +112,13 @@ function toSession(row: SessionRow, locale: Locale, occupancy: Occupancy): Sessi
  */
 export async function fetchOccupancy(
   sessionIds: readonly string[],
+  audience: Audience = 'member',
 ): Promise<Map<string, Occupancy>> {
   const occupancy = new Map<string, Occupancy>();
   if (sessionIds.length === 0) return occupancy;
 
   const { data, error } = await supabase
-    .from('v_session_occupancy')
+    .from(OCCUPANCY_VIEW[audience])
     .select('session_id, capacity, taken, remaining')
     .in('session_id', [...sessionIds]);
 
@@ -127,7 +150,11 @@ export interface DateRange {
  * this function's: a player sees his 5 day window and any session he has a
  * booking on (A20), staff see everything.
  */
-export async function fetchSessionsInRange(range: DateRange, locale: Locale): Promise<Session[]> {
+export async function fetchSessionsInRange(
+  range: DateRange,
+  locale: Locale,
+  audience: Audience = 'member',
+): Promise<Session[]> {
   const { data, error } = await supabase
     .from('session_instances')
     .select(SESSION_COLUMNS)
@@ -138,12 +165,19 @@ export async function fetchSessionsInRange(range: DateRange, locale: Locale): Pr
   if (error) throw error;
 
   const rows = data as unknown as SessionRow[];
-  const occupancy = await fetchOccupancy(rows.map((row) => row.id));
+  const occupancy = await fetchOccupancy(
+    rows.map((row) => row.id),
+    audience,
+  );
 
   return rows.map((row) => toSession(row, locale, occupancy.get(row.id) ?? EMPTY_OCCUPANCY));
 }
 
-export async function fetchSession(sessionId: string, locale: Locale): Promise<Session> {
+export async function fetchSession(
+  sessionId: string,
+  locale: Locale,
+  audience: Audience = 'member',
+): Promise<Session> {
   const { data, error } = await supabase
     .from('session_instances')
     .select(SESSION_COLUMNS)
@@ -153,7 +187,7 @@ export async function fetchSession(sessionId: string, locale: Locale): Promise<S
   if (error) throw error;
 
   const row = data as unknown as SessionRow;
-  const occupancy = await fetchOccupancy([row.id]);
+  const occupancy = await fetchOccupancy([row.id], audience);
 
   return toSession(row, locale, occupancy.get(row.id) ?? EMPTY_OCCUPANCY);
 }

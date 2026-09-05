@@ -246,22 +246,125 @@ is actually blocked on, which is not the same as what is unchecked here.
 
 ## Where each store stands
 
-|           | Google Play            | App Store                       |
-| --------- | ---------------------- | ------------------------------- |
-| App id    | `4976185065492171480`  | `6807263224`                    |
-| Submitted | 15 changes, in review  | version 1.0, waiting for review |
-| Track     | Closed testing — Alpha | production, manual release      |
-| Countries | Jordan                 | Jordan                          |
-| Release   | as soon as approved    | held until you release it       |
+|           | Google Play            | App Store                      |
+| --------- | ---------------------- | ------------------------------ |
+| App id    | `4976185065492171480`  | `6807263224`                   |
+| Submitted | published 09-01, live  | 1.0, rejected 09-05 — 5.1.1(v) |
+| Track     | Closed testing — Alpha | production, manual release     |
+| Countries | Jordan                 | Jordan                         |
+| Release   | as soon as approved    | held until you release it      |
+
+### The App Store rejection, 2026-09-02
+
+Submission `ca1b92ce-f6e7-48c1-96ed-ecd0d5bedb2f` (iOS 1.0, build 4) came back
+**Guideline 2.1 — Information Needed — New App Submission**. Nothing in the
+build is wrong and nothing was cited against it: this is the questionnaire Apple
+sends a developer account with no review history. It asks for six things, by
+reply in Resolution Center _and_ in the Notes field of App Review Information.
+
+Items 2 to 6 — purpose and audience, how to reach the main features, the
+external services, regional differences, regulated industry and third-party
+material — are answered in the Notes field, saved 2026-09-04. The answer also
+states plainly what the reviewer would otherwise have to guess at: there is no
+payment processor and no in-app purchase (money is settled in person, a CliQ
+transfer happens in the player's own banking app), there is no AI service, and
+there is **no user-generated content**, so the reporting and blocking mechanism
+Apple asks about does not apply. Announcements are the coach's; the one thing a
+player uploads is a payment screenshot only the coach sees.
+
+Item 1, the screen recording, was captured on a physical iPhone on 2026-09-04
+and runs 1:54: launch, registration with the six digit code, sign in, the
+sessions list, a session opened and reserved with the three payment options
+visible, My bookings, News, Profile, and account deletion — ending on a failed
+sign-in with the deleted address, which shows the deletion took effect. It is
+attached both to the Resolution Center reply and to the version's Attachment
+field.
+
+**The first take had to be thrown away, for a reason worth keeping.** It showed
+the player's name in Arabic although it had been typed in Latin. Nothing
+transliterates: `handle_new_user` fires only on `auth.users` INSERT, and
+re-submitting the signup form for an address that already exists but is
+unconfirmed does not insert — GoTrue only resends the code. The profile
+therefore kept the names from the _first_ attempt twenty minutes earlier and
+silently discarded the ones typed on camera. A player who typos a name,
+resubmits before confirming, and is stuck with the typo hits the same bug; it
+belongs in 1.0.1, not in this submission. The second take used an address whose
+account had been deleted, so the trigger ran fresh and the name was right.
+
+Also seen in the first take and still unfixed: the confirmation screen's poll
+signs in while the account is unconfirmed and renders **"Email or password is
+wrong."** in red underneath, which is a sign-in string on a screen that is not
+sign-in.
+
+The Notes field also discloses that the coach has an administrator role in the
+same app and offers credentials on request. If a reviewer asks, an admin
+account has to be made in `pob-prod` by hand, the same way the player one was.
+
+**Prod is no longer "exactly one account, and it is not a player".** Alongside
+the review account there is an unconfirmed `yousefalkhatibss1@gmail.com` from
+09-02 and two anonymised `Deleted player` profiles from the two recording
+takes. The anonymised rows are the deletion flow working as designed; the
+unconfirmed one is leftover and can go.
+
+### The second App Store rejection, 2026-09-05 — this one is about the app
+
+The reply above worked: Apple accepted the six answers and reviewed the build.
+It then rejected it on the design, which no amount of further explaining moves.
+
+> **Guideline 5.1.1(v) — Legal, Privacy, Data Collection and Storage.** The app
+> requires users to register or log in to access features that are not account
+> based… Revise the app to let users freely access the app's features that are
+> not account based.
+>
+> Reviewed on iPad Air 11-inch (M3), version 1.0 (4).
+
+Same submission id, so this is round two of one submission rather than a new
+one. The objection is the sign-in wall itself: the sessions list is a catalogue
+of what the academy runs, and Apple does not accept a catalogue behind
+registration. Reserving, bookings, credits and deletion are account based and
+may stay where they are.
+
+**Fixed by building the browse path, not by arguing.** 5.1.1(v) is one of the
+guidelines Apple applies most rigidly, and "it is a members-only academy app"
+is the argument it is most used to refusing — the round-one message even nudged
+at 3.2, which is Apple suggesting custom or unlisted distribution for apps of
+exactly this shape. So the app changed instead. BUILD-SPEC 14.1a and section
+7.3's amendment carry the detail; in short:
+
+- A third button on 14.1, _Browse sessions_, into a read-only copy of the 5 day
+  schedule and one session detail screen. No attendee list at any level, no
+  custom rate, no booking. Reserving is a push to Sign in.
+- `20260905123428_public_session_browse.sql` grants the anonymous role active
+  venues, the same today..today+4 window a player sees, and a windowed
+  occupancy view. Nothing else, and `supabase/tests/anonymous.test.ts` proves
+  both halves — what it may now read, and the twenty-odd tables and four views
+  it still may not.
+
+This needs a new build and a resubmit; it is not a metadata change. The demo
+account was verified working against `pob-prod` while diagnosing, so nothing
+about sign-in needs touching.
 
 **Play is not blocked on Google, it is blocked on testers.** This is a Personal
 developer account, and Google requires twelve testers opted in to a _closed_
 test for fourteen continuous days before it will grant production access.
 Internal testing does not count toward that clock, which is why the first
 release went to Closed testing instead — the checklist above originally said
-Internal. One tester is on the list (`yo.khatib@gmail.com`); eleven more are
-needed, and the fourteen days start when they opt in, not when the track was
-created.
+Internal.
+
+**Checked in the console on 2026-09-05: `0 testers currently opted-in`.** One
+address is on the email list `Closed test - Amman players`
+(`yo.khatib@gmail.com`), and that is not the same thing — being on the list
+only makes somebody eligible, and Google counts the people who have opened the
+opt-in link and accepted. Nobody has, so the fourteen day clock has not
+started. The Alpha release itself is live and has been since 09-01, version
+1.0.0 (7): Play is waiting on people, not on Google.
+
+The opt-in link, from the track's Testers tab:
+`https://play.google.com/apps/testing/jo.professionalofbadminton.app`. A tester
+must open it while signed into the Google account that Play uses on the phone
+he will test on, accept, and then install from Play — a sideload registers
+nothing. Recruit more than twelve: the twelve must stay opted in continuously,
+and since 2026 Google also checks they used the app.
 
 **The App Store release is deliberately manual.** Apple approving the version
 will not put it on sale; the release has to be triggered by hand, so approval
