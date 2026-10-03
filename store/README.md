@@ -445,13 +445,42 @@ Internal testing does not count toward that clock, which is why the first
 release went to Closed testing instead — the checklist above originally said
 Internal.
 
-**Checked in the console on 2026-09-05: `0 testers currently opted-in`.** One
-address is on the email list `Closed test - Amman players`
-(`yo.khatib@gmail.com`), and that is not the same thing — being on the list
-only makes somebody eligible, and Google counts the people who have opened the
-opt-in link and accepted. Nobody has, so the fourteen day clock has not
-started. The Alpha release itself is live and has been since 09-01, version
-1.0.0 (7): Play is waiting on people, not on Google.
+**That clock has now run.** On 2026-09-05 the console said
+`0 testers currently opted-in`, with one address on the email list
+(`yo.khatib@gmail.com`) — list membership is not opt-in, and Google counts only
+the people who open the opt-in link and accept. By 2026-10-03 the list holds 14
+and the console reports **12 opted in**, with all three gates green: a
+published closed release, twelve testers, and fourteen days with them. The
+Alpha release has been live since 09-01 throughout, version 1.0.0 (7).
+
+### Applied for production access, 2026-10-03
+
+Submitted 15:35 via **Apply for production** on the dashboard. The console now
+shows "We have your application for production access… usually takes 7 days or
+less", and the Apply button is gone — confirmed across a reload. Google emails
+the account owner with the verdict.
+
+The form is three steps and seven answers, none of which can be edited after
+sending, and a rejected application has to wait before it can be made again.
+What was claimed, so a later reader can check it against reality: testers were
+friends and family, recruitment was _difficult_, most registered and browsed
+but few reserved, feedback came informally over WhatsApp and in person and
+raised nothing blocking. Readiness rests on CI running typecheck, lint and 1328
+tests per push, the RLS boundary verified against prod signed in and anonymous,
+physical-device smoke tests, and a thirty-plus day test with no blocking report.
+
+**One claim was pulled before sending, and the reason outlives the form.** The
+draft said guest mode was added during the test. It was — on iOS. The newest
+Android build is still version code 7, commit `dcb3203`, 2026-08-30, nine
+commits behind and with no guest mode in it. Google has no equivalent of
+Apple's 5.1.1(v), so vc7 is a legitimate app and the application stands without
+the claim; but a reviewer installing the Android build would not have found the
+feature the form described. The email fix is a different matter and was claimed
+honestly: it was server side, so the tested build received it with no update.
+
+**Granted access is not a release.** Promoting today would ship an August build
+to the public while iOS ships September's. A fresh Android build off the
+current branch belongs between the verdict and the promotion.
 
 The opt-in link, from the track's Testers tab:
 `https://play.google.com/apps/testing/jo.professionalofbadminton.app`. A tester
