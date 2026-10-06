@@ -246,13 +246,24 @@ is actually blocked on, which is not the same as what is unchecked here.
 
 ## Where each store stands
 
-|           | Google Play            | App Store                       |
-| --------- | ---------------------- | ------------------------------- |
-| App id    | `4976185065492171480`  | `6807263224`                    |
-| Submitted | published 09-01, live  | 1.0 build 7, waiting for review |
-| Track     | Closed testing — Alpha | production, manual release      |
-| Countries | Jordan                 | Jordan                          |
-| Release   | as soon as approved    | held until you release it       |
+|           | Google Play                 | App Store                   |
+| --------- | --------------------------- | --------------------------- |
+| App id    | `4976185065492171480`       | `6807263224`                |
+| State     | closed testing only         | **live since 2026-09-08**   |
+| Build     | 1.0.0 (7), 08-30            | 1.0 build 7, from `cfdb2b0` |
+| Track     | Closed testing — Alpha      | production, released        |
+| Countries | Jordan                      | Jordan                      |
+| Public?   | no — production access held | yes, anyone in Jordan       |
+
+**The App Store app is live and has been for weeks.** Apple reports version 1.0
+`READY_FOR_SALE`, and the public storefront serves it at
+`https://apps.apple.com/jo/app/professional-of-badminton/id6807263224` — free,
+minimum iOS 16.4, released 2026-09-08. This row previously read "waiting for
+review" and stayed that way for a month, which left everyone believing the
+product had not shipped when half of it had. Check Apple's own record, not this
+file, before repeating the claim: `GET /v1/apps/6807263224/appStoreVersions`
+with the App Store Connect key, or the public
+`itunes.apple.com/lookup?id=6807263224&country=jo`.
 
 ### The App Store rejection, 2026-09-02
 
@@ -477,6 +488,32 @@ Apple's 5.1.1(v), so vc7 is a legitimate app and the application stands without
 the claim; but a reviewer installing the Android build would not have found the
 feature the form described. The email fix is a different matter and was claimed
 honestly: it was server side, so the tested build received it with no update.
+
+#### Refused, 2026-10-06
+
+> **Your app requires more testing to access Google Play production.** We
+> reviewed your application, and determined that your app requires more testing
+> before you can access production. Reviewed 03:53.
+
+The three gates now read: closed release ✓, twelve testers ✓, and **"run your
+closed test with at least 12 testers for 14 more days starting from the review
+date"**. The clock restarted on the review, not on the original test, so the
+earliest reapplication is about 2026-10-20. There is no appeal and no partial
+credit for the thirty days already served.
+
+**Open testing is not a way round it.** It is the obvious idea — a public track
+that is not production — and the console refuses it in the same breath: "Open
+testing is available when you have production access." Every public Play
+channel sits behind the one gate. Closed testing is the only distribution Play
+offers until then, and it is not capped at twelve: twelve is Google's minimum,
+so the email list is the place to put every Android player the academy has.
+
+**The likely cause is the engagement answer, and it was true when written.**
+The form was told most testers registered and browsed but few reserved, which
+is what the client reported. Google is looking for evidence the app was really
+used, and "signed up and looked around" is a weak signal however honestly it is
+phrased. The remedy is usage, not wording: fourteen days of players actually
+reserving sessions gives the next application something different to say.
 
 **Granted access is not a release.** Promoting today would ship an August build
 to the public while iOS ships September's. A fresh Android build off the
