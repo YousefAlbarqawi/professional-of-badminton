@@ -17,10 +17,12 @@ jest.mock('@/lib/supabase');
 const mockUseAdminSchedule = jest.fn();
 const mockUseTodaySessions = jest.fn();
 const mockUseSessionsMoneySummary = jest.fn();
+const mockUseSessionsAwaitingReview = jest.fn();
 
 jest.mock('@/features/sessions/queries', () => ({
   useAdminSchedule: () => mockUseAdminSchedule(),
   useTodaySessions: () => mockUseTodaySessions(),
+  useSessionsAwaitingReview: () => mockUseSessionsAwaitingReview(),
   ADMIN_SCHEDULE_DAYS: 30,
 }));
 
@@ -91,6 +93,7 @@ async function renderToday(locale: Locale = 'en'): Promise<RenderResult> {
 }
 
 beforeEach(() => {
+  mockUseSessionsAwaitingReview.mockReturnValue(queryResult([]));
   jest.clearAllMocks();
   mockUseAdminSchedule.mockReturnValue(queryResult([]));
   mockUseTodaySessions.mockReturnValue(queryResult([]));
@@ -127,29 +130,12 @@ describe('admin schedule', () => {
     expect(navigate).toHaveBeenCalledWith('CreateSession', {});
   });
 
-  it('duplicates a row into the create screen, prefilled but dateless', async () => {
-    mockUseAdminSchedule.mockReturnValue(
-      queryResult([
-        session({
-          id: 'abc',
-          startsAt: parseInstant('2026-08-24T16:00:00Z'),
-          endsAt: parseInstant('2026-08-24T17:30:00Z'),
-          priceFils: 6500 as Fils,
-          courtCount: 3,
-        }),
-      ]),
-    );
+  it('offers no duplicate action on a row', async () => {
+    mockUseAdminSchedule.mockReturnValue(queryResult([session({ id: 'abc' })]));
 
     const screen = await renderAdminSchedule();
-    await fireEvent.press(screen.getByTestId('admin-duplicate-abc'));
 
-    expect(navigate).toHaveBeenCalledWith('CreateSession', {
-      venueId: 'v1',
-      startTime: '19:00',
-      durationMinutes: 90,
-      priceJD: '6.5',
-      courtCount: 3,
-    });
+    expect(screen.queryByTestId('admin-duplicate-abc')).toBeNull();
   });
 
   it('keeps cancelled sessions on the list, struck through', async () => {
@@ -203,8 +189,8 @@ describe('admin schedule', () => {
 
     const screen = await renderAdminSchedule();
 
-    expect(screen.getByText('24/8/2026')).toBeTruthy();
-    expect(screen.getByText('25/8/2026')).toBeTruthy();
+    expect(screen.getByText('Monday 24/8/2026')).toBeTruthy();
+    expect(screen.getByText('Tuesday 25/8/2026')).toBeTruthy();
   });
 
   it('shows an empty state with nothing scheduled', async () => {
@@ -261,6 +247,28 @@ describe('today', () => {
     await fireEvent.press(screen.getByTestId('today-card-abc'));
 
     expect(navigate).toHaveBeenCalledWith('SessionManage', { sessionId: 'abc' });
+  });
+
+  it('lists ended sessions awaiting review and opens one on the money tab', async () => {
+    mockUseTodaySessions.mockReturnValue(queryResult([]));
+    mockUseSessionsAwaitingReview.mockReturnValue(
+      queryResult([session({ id: 'old', status: 'pending_review' })]),
+    );
+
+    const screen = await renderToday();
+    expect(screen.getByText('Awaiting review')).toBeTruthy();
+    expect(screen.getByText('Monday 24/8/2026')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('review-card-old'));
+    expect(navigate).toHaveBeenCalledWith('SessionManage', { sessionId: 'old', tab: 'money' });
+  });
+
+  it('shows no review section when nothing is awaiting review', async () => {
+    mockUseTodaySessions.mockReturnValue(queryResult([session({ id: 'abc' })]));
+
+    const screen = await renderToday();
+
+    expect(screen.queryByTestId('today-awaiting-review')).toBeNull();
   });
 
   it('shows occupancy and a status chip', async () => {

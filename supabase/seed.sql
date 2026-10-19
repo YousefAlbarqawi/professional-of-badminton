@@ -18,7 +18,7 @@
 -- ── Venues (D1, D2: Dunes Club does not exist) ───────────
 INSERT INTO venues (id, name_en, name_ar, area_en, area_ar, court_count, display_order) VALUES
 ('11111111-1111-4111-8111-000000000001',
- 'International Independent Schools', 'مدارس الاستقلالية الدولية',
+ 'International Independent Schools', 'المدارس المستقلة الدولية',
  'Khalda', 'خلدا', 4, 1),
 ('11111111-1111-4111-8111-000000000002',
  'Al-Ra''ed Al-Arabi School', 'مدرسة الرائد العربي',

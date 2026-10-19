@@ -31,7 +31,7 @@
  * choice, one tap.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -46,6 +46,7 @@ import {
   Dialog,
   FormField,
   FormNumericInput,
+  FormScrollView,
   FormTimeField,
   Input,
   SegmentedControl,
@@ -65,7 +66,8 @@ import {
 } from '@/features/sessions/schemas';
 import type { Session } from '@/features/sessions/types';
 import { fils, formatMoney, parseFils, toJD } from '@/lib/money';
-import { formatSessionDate, formatSessionTime, TZ } from '@/lib/time';
+import { formatSessionTime, TZ } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 import { formatInTimeZone } from 'date-fns-tz';
 import type { AdminScheduleStackParamList, AdminTabParamList } from '@/app/types';
@@ -306,7 +308,7 @@ const SessionEditForm: React.FC<FormProps> = ({ session, navigation }) => {
   const creditsToReturn = session.occupancy.taken;
 
   return (
-    <ScrollView
+    <FormScrollView
       testID="session-edit"
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
@@ -323,7 +325,7 @@ const SessionEditForm: React.FC<FormProps> = ({ session, navigation }) => {
           />
         </View>
         <Text variant="small" tone="secondary">
-          {`${formatSessionDate(session.startsAt, theme.locale)} · ${formatSessionTime(
+          {`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTime(
             session.startsAt,
             theme.locale,
           )}`}
@@ -509,7 +511,7 @@ const SessionEditForm: React.FC<FormProps> = ({ session, navigation }) => {
           {announcementDraft}
         </Text>
       </Dialog>
-    </ScrollView>
+    </FormScrollView>
   );
 };
 

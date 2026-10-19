@@ -165,6 +165,35 @@ export async function fetchSessionsInRange(
   return rows.map((row) => toSession(row, locale, occupancy.get(row.id) ?? EMPTY_OCCUPANCY));
 }
 
+/**
+ * Sessions that have ended but are still inside D39's 7-day review window and
+ * not locked: `pending_review` ones the coach has not confirmed yet, and
+ * `confirmed` ones he may still reopen. Newest first.
+ */
+export async function fetchSessionsAwaitingReview(
+  endedAfter: Date,
+  endedBefore: Date,
+  locale: Locale,
+): Promise<Session[]> {
+  const { data, error } = await supabase
+    .from('session_instances')
+    .select(SESSION_COLUMNS)
+    .in('status', ['pending_review', 'confirmed'])
+    .gt('ends_at', endedAfter.toISOString())
+    .lte('ends_at', endedBefore.toISOString())
+    .order('starts_at', { ascending: false });
+
+  if (error) throw error;
+
+  const rows = data as unknown as SessionRow[];
+  const occupancy = await fetchOccupancy(
+    rows.map((row) => row.id),
+    'member',
+  );
+
+  return rows.map((row) => toSession(row, locale, occupancy.get(row.id) ?? EMPTY_OCCUPANCY));
+}
+
 export async function fetchSession(
   sessionId: string,
   locale: Locale,

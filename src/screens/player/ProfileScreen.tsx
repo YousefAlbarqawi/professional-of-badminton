@@ -100,7 +100,8 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   // Undefined while the profile loads. Treated as "not staff" for that moment,
   // which is the safe way round: it hides a coach's notification card for a
   // beat rather than flashing a credits card at him.
-  const isStaff = profile.data !== undefined && profile.data.role !== 'player';
+  const isStaff =
+    profile.data !== undefined && (profile.data.role === 'admin' || profile.data.role === 'coach');
 
   // The trailing chevron follows the *physical* layout, like every other
   // chevron in the app (see `BookingCard`): under a mirrored layout the end of

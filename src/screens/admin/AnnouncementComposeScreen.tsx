@@ -36,14 +36,22 @@
  * one deliberate tap that tells anybody.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { AnnouncementCard } from '@/components/domain';
-import { Button, Card, Dialog, FormField, SegmentedControl, Text } from '@/components/primitives';
+import {
+  Button,
+  Card,
+  Dialog,
+  FormField,
+  FormScrollView,
+  SegmentedControl,
+  Text,
+} from '@/components/primitives';
 import { announcementErrorMessageKey } from '@/features/announcements/errors';
 import { usePublishAnnouncement } from '@/features/announcements/mutations';
 import { usePushDeviceCount } from '@/features/announcements/queries';
@@ -136,7 +144,7 @@ export const AnnouncementComposeScreen: React.FC<Props> = ({ navigation, route }
       : t('announcements.confirmBody', { count: deviceCount.data });
 
   return (
-    <ScrollView
+    <FormScrollView
       testID="announcement-compose"
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
@@ -225,7 +233,7 @@ export const AnnouncementComposeScreen: React.FC<Props> = ({ navigation, route }
         isConfirming={publish.isPending}
         testID="announcement-confirm"
       />
-    </ScrollView>
+    </FormScrollView>
   );
 };
 

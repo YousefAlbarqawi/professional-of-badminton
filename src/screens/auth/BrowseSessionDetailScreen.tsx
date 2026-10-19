@@ -24,7 +24,8 @@ import { isOfflineError } from '@/features/sessions/errors';
 import { useGuestSession } from '@/features/sessions/queries';
 import type { Session } from '@/features/sessions/types';
 import { formatMoney } from '@/lib/money';
-import { formatSessionDate, formatSessionTimeRange } from '@/lib/time';
+import { formatSessionTimeRange } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 import type { GuestScheduleStackParamList } from '@/app/types';
 import { useGuestSignIn } from '@/app/useGuestSignIn';
@@ -129,7 +130,7 @@ const Content: React.FC<ContentProps> = ({ session, onOpenMaps, onSignIn }) => {
         <View style={{ gap: theme.spacing.sm, paddingTop: theme.spacing.sm }}>
           <FactRow
             label={t('session.when')}
-            value={`${formatSessionDate(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
+            value={`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
               session.startsAt,
               session.endsAt,
               theme.locale,

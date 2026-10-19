@@ -4,7 +4,9 @@
  *
  *   no session          → AuthNavigator
  *   role = player       → PlayerNavigator
- *   role = assistant_coach | admin | coach → AdminNavigator
+ *   role = admin | coach → AdminNavigator
+ *   role = assistant_coach → PlayerNavigator: an assistant books like any
+ *   player, and the coach adds him to a session's coach slot from his side
  *
  * The role comes from the profiles row, read under RLS, not from anything the
  * client can assert. Showing the admin tabs to a player would be a cosmetic
@@ -28,6 +30,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useDeviceTokenRegistration } from '@/features/notifications/registration';
 import { useNotificationRouting } from '@/features/notifications/routing';
 import { useMyProfile } from '@/features/players/queries';
+import type { Role } from '@/features/auth/types';
 import { colors } from '@/theme';
 
 import { AdminNavigator } from './AdminNavigator';
@@ -53,6 +56,10 @@ const Centred: React.FC<{ children: React.ReactNode; testID?: string }> = ({
   </View>
 );
 
+function usesPlayerTree(role: Role): boolean {
+  return role === 'player' || role === 'assistant_coach';
+}
+
 export const RootNavigator: React.FC = () => {
   const { t } = useTranslation();
   const { status, signOut } = useAuth();
@@ -63,7 +70,7 @@ export const RootNavigator: React.FC = () => {
   // both are effects rather than anything the tree waits on.
   useDeviceTokenRegistration();
   useNotificationRouting(
-    profile.data === undefined ? null : profile.data.role === 'player' ? 'player' : 'admin',
+    profile.data === undefined ? null : usesPlayerTree(profile.data.role) ? 'player' : 'admin',
   );
 
   const retry = useCallback((): void => {
@@ -109,7 +116,7 @@ export const RootNavigator: React.FC = () => {
     );
   }
 
-  return profile.data.role === 'player' ? <PlayerNavigator /> : <AdminNavigator />;
+  return usesPlayerTree(profile.data.role) ? <PlayerNavigator /> : <AdminNavigator />;
 };
 
 export default RootNavigator;

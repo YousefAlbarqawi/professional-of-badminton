@@ -13,8 +13,8 @@
  *   3. Visibility level    a segmented control over D14's three levels
  *   4. Custom rate         standard and extended, blank resets to the
  *                          session's list price, zero is a real rate (D41)
- *   8. Role                coach only, promotes or demotes between player
- *                          and coach (D16)
+ *   8. Role                coach only, promotes a player to admin or to
+ *                          assistant coach, or demotes back to player (D16)
  *
  *   7. Recent sessions     phase 10: "the last 20 bookings with payment
  *                          outcomes." Closed in OPEN-ITEMS.md, which records
@@ -63,7 +63,7 @@
  * player SELECT policy at all rather than a hidden screen.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -80,11 +80,12 @@ import {
   Card,
   Chip,
   Dialog,
+  FormScrollView,
+  isolateLTR,
   NumericInput,
   SegmentedControl,
   SkeletonCard,
   Text,
-  isolateLTR,
 } from '@/components/primitives';
 import { EmptyState, ErrorState } from '@/components/states';
 import { useMyProfile } from '@/features/players/queries';
@@ -116,6 +117,7 @@ import type { Subscription } from '@/features/subscriptions/types';
 import { fils, formatMoney, toJD, type Fils } from '@/lib/money';
 import type { Tier } from '@/lib/tiers';
 import { ammanDayKey, formatSessionDate, nowInAmman } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 import type { PlayerAdminRoutes } from '@/app/types';
 
@@ -123,6 +125,40 @@ import { BalanceEntrySheet } from './BalanceEntrySheet';
 import { ExtendSubscriptionSheet } from './ExtendSubscriptionSheet';
 
 type Props = NativeStackScreenProps<PlayerAdminRoutes, 'PlayerProfile'>;
+
+const ROLE_LABEL_KEYS: Record<PlayerIdentity['role'], string> = {
+  player: 'admin.profile.role.playerLabel',
+  assistant_coach: 'admin.profile.role.assistantLabel',
+  admin: 'admin.profile.role.adminLabel',
+  coach: 'admin.profile.role.coachLabel',
+};
+
+const ROLE_DIALOG_KEYS: Record<
+  PlayerIdentity['role'],
+  { title: string; body: string; confirm: string }
+> = {
+  player: {
+    title: 'admin.profile.role.demoteTitle',
+    body: 'admin.profile.role.demoteBody',
+    confirm: 'admin.profile.role.demote',
+  },
+  assistant_coach: {
+    title: 'admin.profile.role.promoteAssistantTitle',
+    body: 'admin.profile.role.promoteAssistantBody',
+    confirm: 'admin.profile.role.promoteAssistant',
+  },
+  admin: {
+    title: 'admin.profile.role.promoteAdminTitle',
+    body: 'admin.profile.role.promoteAdminBody',
+    confirm: 'admin.profile.role.promoteAdmin',
+  },
+  // Never offered: promoting to coach is not on this screen any more.
+  coach: {
+    title: 'admin.profile.role.promoteAdminTitle',
+    body: 'admin.profile.role.promoteAdminBody',
+    confirm: 'admin.profile.role.promoteAdmin',
+  },
+};
 
 export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   const { playerId } = route.params;
@@ -150,13 +186,12 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   const [isAdding, setIsAdding] = useState(false);
   const [deleting, setDeleting] = useState<BalanceEntry | null>(null);
   const [extending, setExtending] = useState<Subscription | null>(null);
-  const [isConfirmingRole, setConfirmingRole] = useState(false);
+  const [pendingRole, setPendingRole] = useState<PlayerIdentity['role'] | null>(null);
 
   const openAdd = useCallback((): void => setIsAdding(true), []);
   const closeAdd = useCallback((): void => setIsAdding(false), []);
   const closeDelete = useCallback((): void => setDeleting(null), []);
-  const openRoleConfirm = useCallback((): void => setConfirmingRole(true), []);
-  const closeRoleConfirm = useCallback((): void => setConfirmingRole(false), []);
+  const closeRoleConfirm = useCallback((): void => setPendingRole(null), []);
 
   const chooseTier = useCallback(
     (tier: Tier | null): void => setTier.mutate({ playerId, tier }),
@@ -170,10 +205,9 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   );
 
   const confirmRoleChange = useCallback((): void => {
-    if (identity.data === undefined) return;
-    const nextRole = identity.data.role === 'coach' ? 'player' : 'coach';
-    setRole.mutate({ playerId, role: nextRole }, { onSuccess: closeRoleConfirm });
-  }, [closeRoleConfirm, identity.data, playerId, setRole]);
+    if (pendingRole === null) return;
+    setRole.mutate({ playerId, role: pendingRole }, { onSuccess: closeRoleConfirm });
+  }, [closeRoleConfirm, pendingRole, playerId, setRole]);
 
   const refetch = useCallback((): void => {
     void identity.refetch();
@@ -221,7 +255,7 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   );
 
   return (
-    <ScrollView
+    <FormScrollView
       testID="player-profile"
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
@@ -597,27 +631,34 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
               {t('admin.profile.role.title')}
             </Text>
             <Text variant="body" tone="secondary" testID="profile-role-current">
-              {t(
-                identity.data.role === 'coach'
-                  ? 'admin.profile.role.coachLabel'
-                  : 'admin.profile.role.playerLabel',
-              )}
+              {t(ROLE_LABEL_KEYS[identity.data.role])}
             </Text>
           </View>
-          {identity.data.role === 'player' || identity.data.role === 'coach' ? (
-            <View style={{ paddingTop: theme.spacing.sm }}>
+          <View style={{ paddingTop: theme.spacing.sm, gap: theme.spacing.sm }}>
+            {identity.data.role === 'player' ? (
+              <>
+                <Button
+                  label={t('admin.profile.role.promoteAdmin')}
+                  onPress={() => setPendingRole('admin')}
+                  variant="secondary"
+                  testID="profile-role-promote-admin"
+                />
+                <Button
+                  label={t('admin.profile.role.promoteAssistant')}
+                  onPress={() => setPendingRole('assistant_coach')}
+                  variant="secondary"
+                  testID="profile-role-promote-assistant"
+                />
+              </>
+            ) : (
               <Button
-                label={t(
-                  identity.data.role === 'coach'
-                    ? 'admin.profile.role.demote'
-                    : 'admin.profile.role.promote',
-                )}
-                onPress={openRoleConfirm}
-                variant={identity.data.role === 'coach' ? 'destructive' : 'secondary'}
-                testID="profile-role-toggle"
+                label={t('admin.profile.role.demote')}
+                onPress={() => setPendingRole('player')}
+                variant="destructive"
+                testID="profile-role-demote"
               />
-            </View>
-          ) : null}
+            )}
+          </View>
           {setRole.isError ? (
             <Text variant="small" tone="danger" testID="profile-role-error">
               {t(paymentErrorMessageKey(setRole.error))}
@@ -663,34 +704,21 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
       {/* 15.8 section 8, D16. Promoting and demoting both confirm: 17.4 asks
           it of every destructive action, and losing every coach power (or
           handing them out) is exactly that. */}
-      {identity.data === undefined ? null : (
+      {identity.data === undefined || pendingRole === null ? null : (
         <Dialog
-          isVisible={isConfirmingRole}
-          title={t(
-            identity.data.role === 'coach'
-              ? 'admin.profile.role.demoteTitle'
-              : 'admin.profile.role.promoteTitle',
-            { name: identity.data.fullName },
-          )}
-          message={t(
-            identity.data.role === 'coach'
-              ? 'admin.profile.role.demoteBody'
-              : 'admin.profile.role.promoteBody',
-          )}
-          confirmLabel={t(
-            identity.data.role === 'coach'
-              ? 'admin.profile.role.demote'
-              : 'admin.profile.role.promote',
-          )}
+          isVisible
+          title={t(ROLE_DIALOG_KEYS[pendingRole].title, { name: identity.data.fullName })}
+          message={t(ROLE_DIALOG_KEYS[pendingRole].body)}
+          confirmLabel={t(ROLE_DIALOG_KEYS[pendingRole].confirm)}
           cancelLabel={t('common.cancel')}
           onConfirm={confirmRoleChange}
           onCancel={closeRoleConfirm}
           isConfirming={setRole.isPending}
-          isDestructive={identity.data.role === 'coach'}
+          isDestructive={pendingRole === 'player'}
           testID="role-change-dialog"
         />
       )}
-    </ScrollView>
+    </FormScrollView>
   );
 };
 
@@ -828,7 +856,7 @@ const RecentSessionRow: React.FC<RecentSessionRowProps> = ({ row, testID }) => {
           {row.venue}
         </Text>
         <Text variant="caption" tone="tertiary">
-          {formatSessionDate(row.startsAt, theme.locale)}
+          {formatSessionDay(row.startsAt, theme.locale)}
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end', gap: theme.spacing.xs }}>

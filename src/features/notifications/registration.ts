@@ -31,6 +31,7 @@ import { useTheme } from '@/theme';
 
 import { registerDeviceToken } from './api';
 import { acquireDeviceToken } from './deviceToken';
+import { requestNotificationPermission } from './permissions';
 
 /**
  * Acquires and stores the token, once, for whoever is signed in.
@@ -72,10 +73,16 @@ export function useDeviceTokenRegistration(): void {
     if (lastSynced.current === key) return;
     lastSynced.current = key;
 
-    void syncDeviceToken().then((registered) => {
-      // A phone that had nothing to register — permission not granted yet —
-      // must be allowed to try again once it has.
-      if (!registered) lastSynced.current = null;
-    });
+    // iOS never grants notifications without asking, and the only prompt used
+    // to be behind joining a waiting list, so most iPhones were never asked
+    // and never received anything. Ask once after sign-in; after an answer
+    // the OS stops showing the prompt and this resolves straight away.
+    void requestNotificationPermission()
+      .then(() => syncDeviceToken())
+      .then((registered) => {
+        // A phone that had nothing to register — permission not granted yet —
+        // must be allowed to try again once it has.
+        if (!registered) lastSynced.current = null;
+      });
   }, [locale, userId]);
 }

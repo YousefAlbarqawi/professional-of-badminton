@@ -19,7 +19,8 @@ import { ReportSection, ReportSessionRow, ReportStatLine } from '@/components/do
 import { Chip, Text } from '@/components/primitives';
 import { averageAttendance, averageLabel, sortSessions } from '@/features/reports';
 import type { ReportSession, ReportTotals, SessionSortKey } from '@/features/reports';
-import { formatSessionDate, formatSessionTime } from '@/lib/time';
+import { formatSessionTime } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { MIN_TOUCH_TARGET, useTheme } from '@/theme';
 
 export interface ReportsSessionsPanelProps {
@@ -127,7 +128,7 @@ export const ReportsSessionsPanel: React.FC<ReportsSessionsPanelProps> = ({ tota
             <ReportSessionRow
               key={row.sessionId}
               testID={`report-session-${row.sessionId}`}
-              when={`${formatSessionDate(row.startsAt, theme.locale)} · ${formatSessionTime(
+              when={`${formatSessionDay(row.startsAt, theme.locale)} · ${formatSessionTime(
                 row.startsAt,
                 theme.locale,
               )}`}

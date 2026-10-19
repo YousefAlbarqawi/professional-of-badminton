@@ -20,7 +20,16 @@
     "add": "Add",
     "remove": "Remove",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "weekday": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    }
   },
   "language": {
     "label": "Language",
@@ -488,7 +497,9 @@
       "todayHeading": "Today",
       "tomorrowHeading": "Tomorrow",
       "loadError": "Could not load today.",
-      "courtBoard": "Court board"
+      "courtBoard": "Court board",
+      "awaitingReview": "Awaiting review",
+      "awaitingReviewCaption": "Ended in the last 7 days. Open one to confirm its money."
     },
     "schedule": {
       "title": "Schedule",
@@ -497,8 +508,7 @@
       "loadError": "Could not load the schedule.",
       "createOneOff": "Create a one-off session",
       "edit": "Edit this date",
-      "cancel": "Cancel this session",
-      "duplicate": "Duplicate"
+      "cancel": "Cancel this session"
     },
     "edit": {
       "title": "Edit this date",
@@ -715,19 +725,24 @@
         "title": "Role",
         "playerLabel": "Player",
         "coachLabel": "Coach",
-        "promote": "Promote to coach",
+        "adminLabel": "Admin",
+        "assistantLabel": "Assistant coach",
+        "promoteAdmin": "Promote to admin",
+        "promoteAssistant": "Promote to assistant coach",
         "demote": "Demote to player",
-        "promoteTitle": "Promote {{name}} to coach?",
-        "promoteBody": "He gains every coach power: extending subscriptions, seeing reports, and promoting others.",
+        "promoteAdminTitle": "Promote {{name}} to admin?",
+        "promoteAdminBody": "They get admin access: managing sessions, players and payments.",
+        "promoteAssistantTitle": "Promote {{name}} to assistant coach?",
+        "promoteAssistantBody": "They keep the player app and can still book sessions, and you can add them to a session as an assistant coach.",
         "demoteTitle": "Demote {{name}} to player?",
-        "demoteBody": "He loses every coach power immediately."
+        "demoteBody": "They lose every staff power immediately."
       },
       "recentSessions": {
         "title": "Recent sessions",
         "empty": "No bookings yet."
       },
       "error": {
-        "onlyCoachCanPromote": "Only a coach can promote a player to coach."
+        "onlyCoachCanPromote": "Only the coach can change a player's role."
       }
     },
     "balance": {

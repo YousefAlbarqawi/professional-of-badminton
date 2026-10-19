@@ -160,7 +160,7 @@ describe('8.4 step 4, the waiting list', () => {
     const payload = (await jobsForSession(session.id))[0]?.payload ?? {};
     // The reader's language decides which one is used, not the sender's.
     expect(payload.venueEn).toBe('International Independent Schools');
-    expect(payload.venueAr).toBe('مدارس الاستقلالية الدولية');
+    expect(payload.venueAr).toBe('المدارس المستقلة الدولية');
     expect(String(payload.startsAt)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
   });
 

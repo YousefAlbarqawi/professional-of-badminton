@@ -38,6 +38,7 @@ import {
   formatSessionTimeRange,
   nowInAmman,
 } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 import type { MyBookingsStackParamList } from '@/app/types';
 
@@ -146,7 +147,7 @@ const BookingDetailContent: React.FC<ContentProps> = ({ booking, onCancelled }) 
         <View style={{ gap: theme.spacing.sm, paddingTop: theme.spacing.sm }}>
           <FactRow
             label={t('session.when')}
-            value={`${formatSessionDate(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
+            value={`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
               session.startsAt,
               session.endsAt,
               theme.locale,

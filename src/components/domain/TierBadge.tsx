@@ -52,9 +52,11 @@ export const TierBadge: React.FC<TierBadgeProps> = ({ tier, isSelf = false, test
           paddingHorizontal: theme.spacing.sm,
           borderRadius: theme.radii.pill,
           backgroundColor: palette.background,
-          borderWidth: tier === null || isSelf ? 2 : 0,
-          borderStyle: tier === null ? 'dashed' : 'solid',
-          borderColor: isSelf ? theme.colors.accent : theme.colors.textTertiary,
+          borderWidth: isSelf ? 3 : tier === null ? 2 : 0,
+          borderStyle: tier === null && !isSelf ? 'dashed' : 'solid',
+          // The A badge is filled with the accent colour, so an accent outline
+          // vanished on it. Gold is in none of the tier fills.
+          borderColor: isSelf ? theme.colors.warning : theme.colors.textTertiary,
         },
         style,
       ]}

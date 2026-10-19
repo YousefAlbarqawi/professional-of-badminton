@@ -10,11 +10,19 @@
  * deliberate typing, and `حذف` demands exactly as much of it.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { Button, Card, Dialog, Input, Text, WhatsAppButton } from '@/components/primitives';
+import {
+  Button,
+  Card,
+  Dialog,
+  FormScrollView,
+  Input,
+  Text,
+  WhatsAppButton,
+} from '@/components/primitives';
 import { useDeleteAccount } from '@/features/auth/mutations';
 import { useTheme } from '@/theme';
 import type { ProfileStackParamList } from '@/app/types';
@@ -67,7 +75,7 @@ export const DeleteAccountScreen: React.FC<Props> = () => {
   }, [deleteAccount, isWordCorrect, t]);
 
   return (
-    <ScrollView
+    <FormScrollView
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
       testID="delete-account-screen"
@@ -130,7 +138,7 @@ export const DeleteAccountScreen: React.FC<Props> = () => {
           testID="delete-account-word"
         />
       </Dialog>
-    </ScrollView>
+    </FormScrollView>
   );
 };
 

@@ -28,14 +28,21 @@
  * history on the same screen.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { CreditHistoryRow } from '@/components/domain';
-import { Button, Card, FormField, SkeletonCard, Text } from '@/components/primitives';
+import {
+  Button,
+  Card,
+  FormField,
+  FormScrollView,
+  SkeletonCard,
+  Text,
+} from '@/components/primitives';
 import { EmptyState, ErrorState } from '@/components/states';
 import { remainingCredits, splitSubscriptions } from '@/features/subscriptions/creditLedger';
 import { subscriptionErrorMessageKey } from '@/features/subscriptions/errors';
@@ -184,7 +191,7 @@ const AdjustForm: React.FC<AdjustFormProps> = ({
   const wouldGoNegative = to !== null && to < 0;
 
   return (
-    <ScrollView
+    <FormScrollView
       testID="adjust-credits"
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
@@ -298,7 +305,7 @@ const AdjustForm: React.FC<AdjustFormProps> = ({
         isFullWidth
         testID="adjust-submit"
       />
-    </ScrollView>
+    </FormScrollView>
   );
 };
 

@@ -16,6 +16,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 
+import { KeyboardAvoider } from './KeyboardAvoider';
 import { Text } from './Text';
 
 export interface SheetProps {
@@ -48,62 +49,66 @@ export const Sheet: React.FC<SheetProps> = ({
       onRequestClose={onClose}
       statusBarTranslucent
     >
-      <View style={styles.container}>
-        {/* Backdrop as a sibling, not a parent: wrapping the sheet in it would
+      <KeyboardAvoider style={styles.backdrop}>
+        <View style={styles.container}>
+          {/* Backdrop as a sibling, not a parent: wrapping the sheet in it would
             hide the whole sheet from assistive technology. */}
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={dismiss}
-          accessibilityRole="button"
-          accessibilityLabel={title}
-          disabled={isDismissDisabled}
-        />
-
-        <View
-          testID={testID}
-          accessibilityViewIsModal
-          style={{
-            backgroundColor: theme.colors.bgElevated,
-            borderTopColor: theme.colors.border,
-            borderTopWidth: 1,
-            borderTopLeftRadius: theme.radii.lg,
-            borderTopRightRadius: theme.radii.lg,
-            paddingHorizontal: theme.spacing.lg,
-            paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.xl,
-            gap: theme.spacing.md,
-            maxHeight: '90%',
-          }}
-        >
-          <View
-            style={{
-              alignSelf: 'center',
-              width: 40,
-              height: 4,
-              borderRadius: theme.radii.pill,
-              backgroundColor: theme.colors.border,
-            }}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={dismiss}
+            accessibilityRole="button"
+            accessibilityLabel={title}
+            disabled={isDismissDisabled}
           />
 
-          <Text variant="heading">{title}</Text>
-
-          <ScrollView
-            contentContainerStyle={{ gap: theme.spacing.md, paddingBottom: theme.spacing.sm }}
-            keyboardShouldPersistTaps="handled"
+          <View
+            testID={testID}
+            accessibilityViewIsModal
+            style={{
+              backgroundColor: theme.colors.bgElevated,
+              borderTopColor: theme.colors.border,
+              borderTopWidth: 1,
+              borderTopLeftRadius: theme.radii.lg,
+              borderTopRightRadius: theme.radii.lg,
+              paddingHorizontal: theme.spacing.lg,
+              paddingTop: theme.spacing.md,
+              paddingBottom: theme.spacing.xl,
+              gap: theme.spacing.md,
+              maxHeight: '90%',
+            }}
           >
-            {children}
-          </ScrollView>
+            <View
+              style={{
+                alignSelf: 'center',
+                width: 40,
+                height: 4,
+                borderRadius: theme.radii.pill,
+                backgroundColor: theme.colors.border,
+              }}
+            />
+
+            <Text variant="heading">{title}</Text>
+
+            <ScrollView
+              contentContainerStyle={{ gap: theme.spacing.md, paddingBottom: theme.spacing.sm }}
+              keyboardShouldPersistTaps="handled"
+            >
+              {children}
+            </ScrollView>
+          </View>
         </View>
-      </View>
+      </KeyboardAvoider>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  backdrop: {
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+  },
   container: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0, 0, 0, 0.72)',
   },
 });
 

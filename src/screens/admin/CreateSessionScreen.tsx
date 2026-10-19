@@ -32,7 +32,7 @@
  * yet instead of throwing. The schema is unchanged and still has the last word.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -44,6 +44,7 @@ import {
   FormDateField,
   FormField,
   FormNumericInput,
+  FormScrollView,
   FormTimeField,
   SegmentedControl,
   SkeletonCard,
@@ -62,13 +63,8 @@ import {
 } from '@/features/sessions/schemas';
 import type { VenueOption } from '@/features/sessions/types';
 import { fils, formatMoney, parseFils } from '@/lib/money';
-import {
-  ammanDayKey,
-  ammanDayStart,
-  formatClockTime,
-  formatSessionDate,
-  nowInAmman,
-} from '@/lib/time';
+import { ammanDayKey, ammanDayStart, formatClockTime, nowInAmman } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 import type { AdminScheduleStackParamList } from '@/app/types';
 
@@ -241,14 +237,14 @@ const CreateSessionFormView: React.FC<FormViewProps> = ({ venues, prefill, onCre
   // something put a value in the form that neither picker can produce, and a
   // summary is not the place to throw about it. The schema reports it.
   const summaryDate = DAY_KEY_PATTERN.test(sessionDate)
-    ? formatSessionDate(ammanDayStart(sessionDate), theme.locale)
+    ? formatSessionDay(ammanDayStart(sessionDate), theme.locale)
     : sessionDate;
   const summaryTime = CLOCK_PATTERN.test(startTime)
     ? formatClockTime(startTime, theme.locale)
     : startTime;
 
   return (
-    <ScrollView
+    <FormScrollView
       testID="create-session"
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
@@ -360,7 +356,7 @@ const CreateSessionFormView: React.FC<FormViewProps> = ({ venues, prefill, onCre
           testID="create-submit"
         />
       </Card>
-    </ScrollView>
+    </FormScrollView>
   );
 };
 

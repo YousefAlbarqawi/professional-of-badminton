@@ -26,7 +26,8 @@ import { useMoveBooking } from '@/features/bookings/mutations';
 import type { RosterEntry } from '@/features/bookings/types';
 import { useAdminSchedule } from '@/features/sessions/queries';
 import type { Session } from '@/features/sessions/types';
-import { formatSessionDate, formatSessionTimeRange } from '@/lib/time';
+import { formatSessionTimeRange } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 
 export interface MoveBookingSheetProps {
@@ -145,7 +146,7 @@ export const MoveBookingSheet: React.FC<MoveBookingSheetProps> = ({
               name,
               fromVenue: sourceSession.venue.name,
               toVenue: selected.venue.name,
-              date: `${formatSessionDate(selected.startsAt, theme.locale)}, ${formatSessionTimeRange(selected.startsAt, selected.endsAt, theme.locale)}`,
+              date: `${formatSessionDay(selected.startsAt, theme.locale)}, ${formatSessionTimeRange(selected.startsAt, selected.endsAt, theme.locale)}`,
             })}
           </Text>
 

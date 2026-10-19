@@ -8,7 +8,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { Text } from '@/components/primitives';
-import { formatSessionDate } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 
 export interface DayHeaderProps {
@@ -35,7 +35,7 @@ export const DayHeader: React.FC<DayHeaderProps> = ({ date, caption, testID }) =
         gap: theme.spacing.sm,
       }}
     >
-      <Text variant="heading">{formatSessionDate(date, theme.locale)}</Text>
+      <Text variant="heading">{formatSessionDay(date, theme.locale)}</Text>
       {caption === undefined ? null : (
         <Text variant="caption" tone="tertiary">
           {caption}

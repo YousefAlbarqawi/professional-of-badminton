@@ -97,7 +97,7 @@ const SESSIONS: ReportSession[] = [
     endsAt: new Date('2026-07-02T17:30:00.000Z'),
     venueId: 'v1',
     venueNameEn: 'International Independent Schools',
-    venueNameAr: 'مدارس الاستقلالية الدولية',
+    venueNameAr: 'المدارس المستقلة الدولية',
     sessionType: 'standard',
     playerCount: 5,
     capacity: 16,
@@ -129,7 +129,7 @@ const SLOTS: SlotAttendance[] = [
     templateId: 't1',
     venueId: 'v1',
     venueNameEn: 'International Independent Schools',
-    venueNameAr: 'مدارس الاستقلالية الدولية',
+    venueNameAr: 'المدارس المستقلة الدولية',
     weekday: 6,
     startTime: '19:00:00',
     sessionType: 'standard',
@@ -143,7 +143,7 @@ const VENUES: VenueFill[] = [
   {
     venueId: 'v1',
     venueNameEn: 'International Independent Schools',
-    venueNameAr: 'مدارس الاستقلالية الدولية',
+    venueNameAr: 'المدارس المستقلة الدولية',
     sessionsRun: 27,
     attendeeTotal: 288,
     capacityTotal: 432,
@@ -483,7 +483,7 @@ describe('16.1, in Arabic', () => {
 
   it('names venues in the reading language', async () => {
     const screen = await renderScreen({}, 'ar');
-    expect(screen.getAllByText('مدارس الاستقلالية الدولية').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('المدارس المستقلة الدولية').length).toBeGreaterThan(0);
   });
 });
 

@@ -19,7 +19,7 @@ describe('cancellationAnnouncementParams', () => {
 
     expect(params).toEqual({
       venue: 'International Independent Schools',
-      date: '24/8/2026',
+      date: 'Monday 24/8/2026',
       time: '7:00 PM – 8:30 PM',
     });
   });
@@ -29,13 +29,13 @@ describe('cancellationAnnouncementParams', () => {
     // month name the original of this test checked for is gone: the date
     // format is numeric now, per client instruction — see src/lib/time.ts.
     const params = cancellationAnnouncementParams({
-      venueName: 'مدارس الاستقلالية الدولية',
+      venueName: 'المدارس المستقلة الدولية',
       startsAt: STARTS,
       endsAt: ENDS,
       locale: 'ar',
     });
 
-    expect(params.date).toBe('24/8/2026');
+    expect(params.date).toBe('الاثنين 24/8/2026');
     expect(params.time).toBe('7:00 مساءً – 8:30 مساءً');
     expect(params.date).not.toMatch(/[٠-٩]/);
   });
@@ -49,7 +49,7 @@ describe('cancellationAnnouncementParams', () => {
       locale: 'en',
     });
 
-    expect(params.date).toBe('25/8/2026');
+    expect(params.date).toBe('Tuesday 25/8/2026');
     expect(params.time).toBe('12:00 AM – 1:30 AM');
   });
 });

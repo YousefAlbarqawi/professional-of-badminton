@@ -3,7 +3,8 @@
  *
  * "A calendar-ish list, 30 days forward, grouped by day, including cancelled
  * sessions in a struck-through style. Row actions: Edit this date, Cancel this
- * session, Duplicate. Header: Create a one-off session."
+ * session, Duplicate. Header: Create a one-off session." Duplicate was
+ * removed at the coach's request (October 2026).
  *
  * ── Why FlashList here and SectionList on the player schedule ──
  * 2.1 asks for FlashList on any list that can exceed 20 rows. Thirty days of a
@@ -13,19 +14,11 @@
  *
  * FlashList takes one flat array, so the day headers and the session cards are
  * interleaved into a single list of tagged rows.
- *
- * *Duplicate* is a one-off session with the fields prefilled, and 15.6 is the
- * screen that creates one, so it lands as a prefill on that screen rather than
- * as a fourth code path here: a ghost button per row calls `navigate` with
- * venue, start time, duration, price and court count carried over and the date
- * left blank, which `CreateSessionScreen` then defaults to today rather than
- * leaving invalid — a duplicate almost never wants the same calendar day.
  */
 import React, { useCallback, useMemo } from 'react';
 import { RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FlashList } from '@shopify/flash-list';
-import { formatInTimeZone } from 'date-fns-tz';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 import { DayHeader, SessionCard } from '@/components/domain';
@@ -35,8 +28,6 @@ import { isOfflineError } from '@/features/sessions/errors';
 import { ADMIN_SCHEDULE_DAYS, useAdminSchedule } from '@/features/sessions/queries';
 import { groupByAmmanDay } from '@/features/sessions/sessionState';
 import type { Session } from '@/features/sessions/types';
-import { toJD } from '@/lib/money';
-import { TZ } from '@/lib/time';
 import { useTheme } from '@/theme';
 import type { AdminScheduleStackParamList } from '@/app/types';
 
@@ -47,12 +38,6 @@ type Props = NativeStackScreenProps<AdminScheduleStackParamList, 'AdminScheduleL
 type Row =
   | { kind: 'header'; key: string; date: Date; count: number }
   | { kind: 'session'; key: string; session: Session };
-
-/** Rounds to the nearer of D5's two durations, same rule `SessionEditScreen` uses. */
-function durationMinutesOf(session: Session): 90 | 150 {
-  const minutes = Math.round((session.endsAt.getTime() - session.startsAt.getTime()) / (60 * 1000));
-  return minutes === 150 ? 150 : 90;
-}
 
 function toRows(days: readonly { dayKey: string; date: Date; sessions: Session[] }[]): Row[] {
   return days.flatMap<Row>((day) => [
@@ -79,22 +64,6 @@ export const AdminScheduleScreen: React.FC<Props> = ({ navigation }) => {
 
   const openCreate = useCallback(
     (): void => navigation.navigate('CreateSession', {}),
-    [navigation],
-  );
-
-  const openDuplicate = useCallback(
-    (session: Session): void => {
-      // sessionDate is left out on purpose: a duplicate almost never wants the
-      // same calendar day, and CreateSessionScreen defaults an absent date to
-      // today rather than leaving the field blank and invalid.
-      navigation.navigate('CreateSession', {
-        venueId: session.venue.id,
-        startTime: formatInTimeZone(session.startsAt, TZ, 'HH:mm'),
-        durationMinutes: durationMinutesOf(session),
-        priceJD: String(toJD(session.priceFils)),
-        courtCount: session.courtCount,
-      });
-    },
     [navigation],
   );
 
@@ -137,18 +106,10 @@ export const AdminScheduleScreen: React.FC<Props> = ({ navigation }) => {
             }
             testID={`admin-card-${session.id}`}
           />
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
-            <Button
-              label={t('admin.schedule.duplicate')}
-              onPress={() => openDuplicate(session)}
-              variant="ghost"
-              testID={`admin-duplicate-${session.id}`}
-            />
-          </View>
         </View>
       );
     },
-    [openDuplicate, openEdit, t, theme.spacing.sm],
+    [openEdit, t, theme.spacing.sm],
   );
 
   if (schedule.isPending) {

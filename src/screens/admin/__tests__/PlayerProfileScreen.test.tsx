@@ -629,10 +629,13 @@ describe('15.8 section 4, custom rate', () => {
 });
 
 describe('15.8 section 8, role', () => {
-  it('offers Promote for a player, only to a coach viewer', async () => {
+  it('offers admin and assistant coach promotions for a player, only to a coach viewer', async () => {
     const screen = await renderProfile({ role: 'coach' });
+    const card = within(screen.getByTestId('profile-role'));
 
-    expect(within(screen.getByTestId('profile-role')).getByText('Promote to coach')).toBeTruthy();
+    expect(card.getByText('Promote to admin')).toBeTruthy();
+    expect(card.getByText('Promote to assistant coach')).toBeTruthy();
+    expect(card.queryByText('Promote to coach')).toBeNull();
   });
 
   it('is not offered at all to an admin viewer. D16', async () => {
@@ -641,27 +644,36 @@ describe('15.8 section 8, role', () => {
     expect(screen.queryByTestId('profile-role')).toBeNull();
   });
 
-  it('asks first, then promotes', async () => {
+  it.each([
+    ['profile-role-promote-admin', 'admin'],
+    ['profile-role-promote-assistant', 'assistant_coach'],
+  ])('asks first, then promotes (%s)', async (testID, role) => {
     const screen = await renderProfile({ role: 'coach' });
 
-    await fireEvent.press(screen.getByTestId('profile-role-toggle'));
+    await fireEvent.press(screen.getByTestId(testID));
     expect(screen.getByTestId('role-change-dialog')).toBeTruthy();
     expect(mockSetRole).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByTestId('role-change-dialog-confirm'));
-    expect(mockSetRole).toHaveBeenCalledWith({ playerId: 'p1', role: 'coach' }, expect.anything());
+    expect(mockSetRole).toHaveBeenCalledWith({ playerId: 'p1', role }, expect.anything());
   });
 
-  it('offers Demote, destructively styled, for an existing coach', async () => {
-    const screen = await renderProfile({
-      role: 'coach',
-      identityQuery: { data: { ...IDENTITY, role: 'coach' } },
-    });
+  it.each(['coach', 'admin', 'assistant_coach'] as const)(
+    'offers Demote for an existing %s',
+    async (current) => {
+      const screen = await renderProfile({
+        role: 'coach',
+        identityQuery: { data: { ...IDENTITY, role: current } },
+      });
 
-    expect(within(screen.getByTestId('profile-role')).getByText('Demote to player')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('profile-role-toggle'));
-    await fireEvent.press(screen.getByTestId('role-change-dialog-confirm'));
+      expect(within(screen.getByTestId('profile-role')).getByText('Demote to player')).toBeTruthy();
+      await fireEvent.press(screen.getByTestId('profile-role-demote'));
+      await fireEvent.press(screen.getByTestId('role-change-dialog-confirm'));
 
-    expect(mockSetRole).toHaveBeenCalledWith({ playerId: 'p1', role: 'player' }, expect.anything());
-  });
+      expect(mockSetRole).toHaveBeenCalledWith(
+        { playerId: 'p1', role: 'player' },
+        expect.anything(),
+      );
+    },
+  );
 });

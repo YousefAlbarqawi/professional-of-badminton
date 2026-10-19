@@ -35,7 +35,7 @@ const RESERVATION_CUTOFF_HOURS = 1;
 const CANCELLATION_CUTOFF_HOURS = 3;
 
 /** The review window, after which a session locks permanently. D39. */
-const REVIEW_WINDOW_DAYS = 7;
+export const REVIEW_WINDOW_DAYS = 7;
 
 /**
  * ── No month names ───────────────────────────────────────
@@ -341,4 +341,28 @@ export function formatClockTime(clock: string, locale: Locale): string {
 
   if (locale === 'en') return `${hourMinute} ${hour24 < 12 ? 'AM' : 'PM'}`;
   return `${hourMinute} ${hour24 < 12 ? 'صباحاً' : 'مساءً'}`;
+}
+
+export type WeekdayKey =
+  | 'sunday'
+  | 'monday'
+  | 'tuesday'
+  | 'wednesday'
+  | 'thursday'
+  | 'friday'
+  | 'saturday';
+
+const WEEKDAY_KEYS: readonly WeekdayKey[] = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
+
+/** The Amman weekday of an instant, as a translation key under `common.weekday`. */
+export function ammanWeekdayKey(d: Date): WeekdayKey {
+  return WEEKDAY_KEYS[Number(formatInTimeZone(d, TZ, 'i')) % 7] ?? 'sunday';
 }

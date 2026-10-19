@@ -17,7 +17,8 @@ import { useTranslation } from 'react-i18next';
 
 import { Card, Chip, Text } from '@/components/primitives';
 import type { MyBooking } from '@/features/bookings/types';
-import { formatSessionDate, formatSessionTimeRange } from '@/lib/time';
+import { formatSessionTimeRange } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 
 import { PaymentMethodChip } from './PaymentMethodChip';
@@ -55,7 +56,7 @@ export const BookingCard: React.FC<BookingCardProps> = ({
             {session.venue.area}
           </Text>
           <Text variant="body">
-            {`${formatSessionDate(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
+            {`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
               session.startsAt,
               session.endsAt,
               theme.locale,
