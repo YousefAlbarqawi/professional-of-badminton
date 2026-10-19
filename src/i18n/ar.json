@@ -20,7 +20,16 @@
     "add": "إضافة",
     "remove": "إزالة",
     "yes": "نعم",
-    "no": "لا"
+    "no": "لا",
+    "weekday": {
+      "sunday": "الأحد",
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت"
+    }
   },
   "language": {
     "label": "اللغة",
@@ -488,7 +497,9 @@
       "todayHeading": "اليوم",
       "tomorrowHeading": "غدًا",
       "loadError": "تعذّر تحميل جلسات اليوم.",
-      "courtBoard": "لوح الملاعب"
+      "courtBoard": "لوح الملاعب",
+      "awaitingReview": "بانتظار المراجعة",
+      "awaitingReviewCaption": "انتهت خلال آخر 7 أيام. افتح الجلسة لتأكيد مدفوعاتها."
     },
     "schedule": {
       "title": "الجدول",
@@ -497,8 +508,7 @@
       "loadError": "تعذّر تحميل الجدول.",
       "createOneOff": "إنشاء جلسة منفردة",
       "edit": "تعديل هذا التاريخ",
-      "cancel": "إلغاء هذه الجلسة",
-      "duplicate": "تكرار"
+      "cancel": "إلغاء هذه الجلسة"
     },
     "edit": {
       "title": "تعديل هذا التاريخ",
@@ -715,19 +725,24 @@
         "title": "الدور",
         "playerLabel": "لاعب",
         "coachLabel": "مدرّب",
-        "promote": "ترقية إلى مدرّب",
+        "adminLabel": "مشرف",
+        "assistantLabel": "مساعد مدرّب",
+        "promoteAdmin": "ترقية إلى مشرف",
+        "promoteAssistant": "ترقية إلى مساعد مدرّب",
         "demote": "تنزيل إلى لاعب",
-        "promoteTitle": "ترقية {{name}} إلى مدرّب؟",
-        "promoteBody": "سيحصل على كل صلاحيات المدرّب: تمديد الاشتراكات، رؤية التقارير، وترقية آخرين.",
+        "promoteAdminTitle": "ترقية {{name}} إلى مشرف؟",
+        "promoteAdminBody": "سيحصل على صلاحيات المشرف: إدارة الجلسات واللاعبين والمدفوعات.",
+        "promoteAssistantTitle": "ترقية {{name}} إلى مساعد مدرّب؟",
+        "promoteAssistantBody": "سيبقى على تطبيق اللاعب ويمكنه حجز الجلسات، ويمكنك إضافته إلى جلسة كمساعد مدرّب.",
         "demoteTitle": "تنزيل {{name}} إلى لاعب؟",
-        "demoteBody": "سيفقد كل صلاحيات المدرّب فوراً."
+        "demoteBody": "سيفقد كل صلاحيات الطاقم فوراً."
       },
       "recentSessions": {
         "title": "الجلسات الأخيرة",
         "empty": "لا حجوزات بعد."
       },
       "error": {
-        "onlyCoachCanPromote": "المدرّب فقط يمكنه ترقية لاعب إلى مدرّب."
+        "onlyCoachCanPromote": "المدرّب فقط يمكنه تغيير دور اللاعب."
       }
     },
     "balance": {

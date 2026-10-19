@@ -142,7 +142,7 @@ describe('the list', () => {
 
     expect(screen.getByTestId('day-header-2026-08-24')).toBeTruthy();
     expect(screen.getByTestId('day-header-2026-08-25')).toBeTruthy();
-    expect(screen.getByText('24/8/2026')).toBeTruthy();
+    expect(screen.getByText('Monday 24/8/2026')).toBeTruthy();
     expect(screen.getByTestId('session-card-a')).toBeTruthy();
     expect(screen.getByTestId('session-card-c')).toBeTruthy();
   });
@@ -217,7 +217,7 @@ describe('Arabic', () => {
 
     const screen = await renderScreen('ar');
 
-    expect(screen.getByText('24/8/2026')).toBeTruthy();
+    expect(screen.getByText('الاثنين 24/8/2026')).toBeTruthy();
     expect(screen.getByText('8 من 16 محجوز')).toBeTruthy();
     expect(screen.getByText('6.000 د.أ')).toBeTruthy();
   });

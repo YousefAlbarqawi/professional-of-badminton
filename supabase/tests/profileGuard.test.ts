@@ -126,6 +126,32 @@ describe('guard_profile_privileged_fields', () => {
       expect(error?.message).toContain('only_coach_can_create_coach');
     });
 
+    it.each(['admin', 'assistant_coach'] as const)(
+      'the admin cannot hand out the %s role either',
+      async (role) => {
+        const { error } = await admin
+          .from('profiles')
+          .update({ role })
+          .eq('id', USERS.guardSubject.id);
+
+        expect(error?.message).toContain('only_coach_can_create_coach');
+      },
+    );
+
+    it.each(['admin', 'assistant_coach', 'player'] as const)(
+      'the coach can set the %s role',
+      async (role) => {
+        const { error } = await coach
+          .from('profiles')
+          .update({ role })
+          .eq('id', USERS.guardSubject.id)
+          .select()
+          .single();
+
+        expect(error).toBeNull();
+      },
+    );
+
     it('the coach can', async () => {
       const { error } = await coach
         .from('profiles')

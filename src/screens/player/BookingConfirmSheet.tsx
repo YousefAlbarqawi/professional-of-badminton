@@ -51,6 +51,7 @@ import type { CreditSummary } from '@/features/subscriptions/types';
 import { hapticBookingSuccess } from '@/lib/haptics';
 import { formatMoney, type Fils } from '@/lib/money';
 import { formatSessionDate, formatSessionTime, parseInstant } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 
 import { CliqPaymentStep } from './CliqPaymentStep';
@@ -246,7 +247,7 @@ export const BookingConfirmSheet: React.FC<BookingConfirmSheetProps> = ({
           <Text variant="body">
             {t('payment.successBody', {
               venue: session.venue.name,
-              date: formatSessionDate(session.startsAt, theme.locale),
+              date: formatSessionDay(session.startsAt, theme.locale),
               time: formatSessionTime(session.startsAt, theme.locale),
             })}
           </Text>
@@ -270,7 +271,7 @@ export const BookingConfirmSheet: React.FC<BookingConfirmSheetProps> = ({
           <Card testID="booking-summary">
             <Text variant="heading">{session.venue.name}</Text>
             <Text variant="small" tone="secondary">
-              {`${formatSessionDate(session.startsAt, theme.locale)} · ${formatSessionTime(
+              {`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTime(
                 session.startsAt,
                 theme.locale,
               )}`}

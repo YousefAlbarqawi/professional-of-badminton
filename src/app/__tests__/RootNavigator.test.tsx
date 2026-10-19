@@ -99,9 +99,9 @@ describe('RootNavigator', () => {
     expect(view.getByTestId('root-loading-profile')).toBeTruthy();
   });
 
-  it('routes a player to the player tabs', async () => {
+  it.each<Role>(['player', 'assistant_coach'])('routes a %s to the player tabs', async (role) => {
     mockUseAuth.mockReturnValue(auth('signed_in'));
-    mockUseMyProfile.mockReturnValue(loadedProfile('player'));
+    mockUseMyProfile.mockReturnValue(loadedProfile(role));
 
     const view = await renderTree();
 
@@ -109,18 +109,15 @@ describe('RootNavigator', () => {
     expect(view.queryByText('Players')).toBeNull();
   });
 
-  it.each<Role>(['coach', 'admin', 'assistant_coach'])(
-    'routes a %s to the admin tabs',
-    async (role) => {
-      mockUseAuth.mockReturnValue(auth('signed_in'));
-      mockUseMyProfile.mockReturnValue(loadedProfile(role));
+  it.each<Role>(['coach', 'admin'])('routes a %s to the admin tabs', async (role) => {
+    mockUseAuth.mockReturnValue(auth('signed_in'));
+    mockUseMyProfile.mockReturnValue(loadedProfile(role));
 
-      const view = await renderTree();
+    const view = await renderTree();
 
-      expect(view.getByText('Players')).toBeTruthy();
-      expect(view.queryByText('My bookings')).toBeNull();
-    },
-  );
+    expect(view.getByText('Players')).toBeTruthy();
+    expect(view.queryByText('My bookings')).toBeNull();
+  });
 
   it('offers a way out when the profile cannot be read at all', async () => {
     mockUseAuth.mockReturnValue(auth('signed_in'));

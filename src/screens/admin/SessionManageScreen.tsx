@@ -34,7 +34,8 @@ import type { RosterEntry } from '@/features/bookings/types';
 import { sessionErrorMessageKey } from '@/features/sessions/errors';
 import { useSession } from '@/features/sessions/queries';
 import type { Session } from '@/features/sessions/types';
-import { formatSessionDate, formatSessionTimeRange, nowInAmman } from '@/lib/time';
+import { formatSessionTimeRange, nowInAmman } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { useTheme } from '@/theme';
 import type { AdminTabParamList, TodayStackParamList } from '@/app/types';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
@@ -205,7 +206,7 @@ const SessionManageContent: React.FC<{
           <Chip label={t(statusLabelKey(session.status))} tone={statusTone(session.status)} />
         </View>
         <Text variant="body" tone="secondary">
-          {`${formatSessionDate(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
+          {`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
             session.startsAt,
             session.endsAt,
             theme.locale,

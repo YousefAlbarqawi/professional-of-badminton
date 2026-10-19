@@ -6,9 +6,9 @@
  * button stays reachable rather than being pushed off the bottom.
  */
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/primitives';
+import { KeyboardAvoider, Text } from '@/components/primitives';
 import { useTheme } from '@/theme';
 
 export interface AuthLayoutProps {
@@ -31,10 +31,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   const theme = useTheme();
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.flex, { backgroundColor: theme.colors.bg }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoider style={{ backgroundColor: theme.colors.bg }}>
       <ScrollView
         testID={testID}
         style={styles.flex}
@@ -61,7 +58,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
           <View style={[styles.footer, { gap: theme.spacing.sm }]}>{footer}</View>
         )}
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 };
 

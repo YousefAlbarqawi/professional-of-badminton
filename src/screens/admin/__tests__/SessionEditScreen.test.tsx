@@ -311,7 +311,7 @@ describe('cancelling', () => {
     expect(screen.getByText('Post an announcement so players know?')).toBeTruthy();
     expect(
       screen.getByText(
-        'The session at International Independent Schools on 24/8/2026, 7:00 PM – 8:30 PM, is cancelled.',
+        'The session at International Independent Schools on Monday 24/8/2026, 7:00 PM – 8:30 PM, is cancelled.',
       ),
     ).toBeTruthy();
   });
@@ -329,7 +329,7 @@ describe('cancelling', () => {
       screen: 'AnnouncementCompose',
       params: {
         draftBody:
-          'The session at International Independent Schools on 24/8/2026, 7:00 PM – 8:30 PM, is cancelled.',
+          'The session at International Independent Schools on Monday 24/8/2026, 7:00 PM – 8:30 PM, is cancelled.',
       },
     });
   });

@@ -15,7 +15,8 @@
  */
 import { supabase } from '@/lib/supabase';
 import type { Fils, Locale } from '@/lib/money';
-import { parseInstant, formatSessionDate } from '@/lib/time';
+import { parseInstant } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 import { isTier, type Tier } from '@/lib/tiers';
 
 import { proofStoragePath, uploadProof } from './cliqUpload';
@@ -295,7 +296,7 @@ export async function fetchPlayerBalance(playerId: string, locale: Locale): Prom
             locale === 'ar'
               ? row.session_instances.venues.name_ar
               : row.session_instances.venues.name_en
-          } · ${formatSessionDate(parseInstant(row.session_instances.starts_at), locale)}`,
+          } · ${formatSessionDay(parseInstant(row.session_instances.starts_at), locale)}`,
   }));
 
   return {

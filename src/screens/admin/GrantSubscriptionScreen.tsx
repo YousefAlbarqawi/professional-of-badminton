@@ -24,7 +24,7 @@
  * package, so nothing here checks for an existing one.
  */
 import React, { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -35,6 +35,7 @@ import {
   Card,
   FormDateField,
   FormField,
+  FormScrollView,
   SkeletonCard,
   Text,
 } from '@/components/primitives';
@@ -180,7 +181,7 @@ const GrantForm: React.FC<GrantFormProps> = ({ packages, playerId, onGranted }) 
   const isSummaryReady = summaryVisits > 0 && /^\d{4}-\d{2}-\d{2}$/.test(expiresOn.trim());
 
   return (
-    <ScrollView
+    <FormScrollView
       testID="grant-subscription"
       style={{ backgroundColor: theme.colors.bg }}
       contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.lg }}
@@ -289,7 +290,7 @@ const GrantForm: React.FC<GrantFormProps> = ({ packages, playerId, onGranted }) 
         isFullWidth
         testID="grant-submit"
       />
-    </ScrollView>
+    </FormScrollView>
   );
 };
 

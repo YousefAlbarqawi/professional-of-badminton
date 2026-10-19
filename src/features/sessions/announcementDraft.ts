@@ -11,7 +11,8 @@
  * concatenating translated fragments (16.1).
  */
 import type { Locale } from '@/lib/money';
-import { formatSessionDate, formatSessionTimeRange } from '@/lib/time';
+import { formatSessionTimeRange } from '@/lib/time';
+import { formatSessionDay } from '@/i18n/sessionDay';
 
 import type { CancellationAnnouncementParams } from './types';
 
@@ -29,7 +30,7 @@ export function cancellationAnnouncementParams(
 
   return {
     venue: venueName,
-    date: formatSessionDate(startsAt, locale),
+    date: formatSessionDay(startsAt, locale),
     time: formatSessionTimeRange(startsAt, endsAt, locale),
   };
 }

@@ -14,13 +14,20 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useMyBookedSessionIds } from '@/features/bookings/queries';
 import type { Locale } from '@/lib/money';
-import { ammanDayKey, bookingWindowEnd, nowInAmman } from '@/lib/time';
-import { addDays } from 'date-fns';
+import {
+  REVIEW_WINDOW_DAYS,
+  ammanDayKey,
+  ammanStartOfDay,
+  bookingWindowEnd,
+  nowInAmman,
+} from '@/lib/time';
+import { addDays, subDays } from 'date-fns';
 
 import {
   fetchMyBookingProfile,
   fetchSession,
   fetchSessionAttendees,
+  fetchSessionsAwaitingReview,
   fetchSessionsInRange,
   fetchVenues,
   type DateRange,
@@ -50,6 +57,7 @@ export const sessionKeys = {
   attendees: (sessionId: string) => ['sessions', 'attendees', sessionId] as const,
   bookingProfile: (userId: string) => ['sessions', 'bookingProfile', userId] as const,
   venues: (locale: Locale) => ['venues', locale] as const,
+  awaitingReview: (locale: Locale) => ['sessions', 'awaitingReview', locale] as const,
   /**
    * A guest's reads are cached apart from a member's on purpose. They come
    * from a different occupancy view and, once he signs in, the same session
@@ -285,6 +293,26 @@ export function useTodaySessions(): UseQueryResult<Session[], Error> {
   );
 
   return useSessionsInRange(range, SCHEDULE_POLL_MS);
+}
+
+/**
+ * Sessions from before today that can still be reviewed. Today's own ended
+ * sessions are already on the Today list, so this starts at midnight.
+ */
+export function useSessionsAwaitingReview(): UseQueryResult<Session[], Error> {
+  const locale = useLocale();
+
+  return useQuery({
+    queryKey: sessionKeys.awaitingReview(locale),
+    queryFn: () => {
+      const now = nowInAmman();
+      return fetchSessionsAwaitingReview(
+        subDays(now, REVIEW_WINDOW_DAYS),
+        ammanStartOfDay(now),
+        locale,
+      );
+    },
+  });
 }
 
 export function useVenues(): UseQueryResult<VenueOption[], Error> {
