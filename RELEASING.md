@@ -28,13 +28,15 @@ changes the native project needs a build.
 
 ## How OTA is wired
 
-- `app.config.ts`: `runtimeVersion: { policy: 'appVersion' }` and
-  `updates.url` pointing at the EAS project.
+- `app.config.ts`: `runtimeVersion: '1.0.0'` (pinned) and `updates.url`
+  pointing at the EAS project. It was `{ policy: 'appVersion' }` until iOS
+  1.0.1: the App Store needed a version above the live 1.0, but the native
+  code didn't change, so the runtime stayed 1.0.0 and the 1.0.0 APK and the
+  1.0.1 iOS build share every update.
 - `eas.json`: the `production` and `apk` build profiles use channel
   `production`. The `apk` profile extends `production`.
-- An update only reaches builds whose runtime version matches. With the
-  `appVersion` policy that means the same `version` in `app.config.ts`
-  (currently `1.0.0`).
+- An update only reaches builds whose runtime version matches, so it reaches
+  every build made with `runtimeVersion: '1.0.0'`.
 - A phone downloads the update in the background when the app launches and
   applies it on the **next** launch.
 - Builds from before OTA was added (APK versionCode ≤ 10, iOS build ≤ 7) have
@@ -52,9 +54,8 @@ changes the native project needs a build.
    - `--environment production` is required in non-interactive mode. It loads
      the production `EXPO_PUBLIC_*` variables from EAS. Without them the update
      ships empty Supabase keys.
-   - Leave out `--platform android` once the App Store build includes OTA
-     (iOS build 8 or later, built after this was added). Until then iOS can't
-     receive updates anyway.
+   - Leave out `--platform android` once iOS 1.0.1 (build 8 or later) is
+     live on the App Store. Older iOS builds can't receive updates.
 4. Confirm the publish output shows `Runtime version 1.0.0` (or whatever the
    current `version` is).
 
@@ -67,9 +68,10 @@ or fix the code and publish again. Group IDs are listed with
 Use this for native changes, or whenever a fresh install should start on the
 latest code.
 
-1. For a native change, bump `version` in `app.config.ts` (for example
-   `1.0.0` → `1.1.0`). This starts a new runtime, so older APKs stop getting
-   updates meant for the new native code. versionCode increments
+1. For a native change, bump both `version` and `runtimeVersion` in
+   `app.config.ts` (for example to `1.1.0`). The new runtime keeps older
+   builds from getting updates meant for the new native code. For a store
+   resubmission with no native change, bump `version` only. versionCode increments
    automatically (`autoIncrement`, remote version source).
 2. Build:
    ```sh
