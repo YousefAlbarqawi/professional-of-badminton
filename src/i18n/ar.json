@@ -226,6 +226,7 @@
     "successBody": "{{venue}}، {{date}} الساعة {{time}}.",
     "fullTitle": "للأسف ذهب آخر مكان أثناء الحجز.",
     "cliqTransferTo": "أرسل حوالة كليك إلى",
+    "zainCash": "زين كاش",
     "aliasCopied": "تم النسخ",
     "cliqAccountLabel": "الاسم الذي سيظهر في تطبيق البنك",
     "screenshotAttached": "تم إرفاق الصورة",
@@ -987,6 +988,8 @@
     "waitlistBody": "{{venue}}، {{time}}. من يحجز أولًا يأخذه.",
     "announcementTitle": "Professional of Badminton",
     "announcementBody": "{{preview}}",
+    "cancelTitle": "ألغى {{name}} حجزه",
+    "cancelBody": "{{venue}}، {{time}}. المحجوز الآن {{count}} من {{capacity}}.",
     "enablePrompt": "فعّل الإشعارات لتعرف عند توفر مكان."
   },
   "states": {

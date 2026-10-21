@@ -226,6 +226,7 @@
     "successBody": "{{venue}}, {{date}} at {{time}}.",
     "fullTitle": "Sorry, the last spot went while you were booking.",
     "cliqTransferTo": "Send your CliQ transfer to",
+    "zainCash": "Zain Cash",
     "aliasCopied": "Copied",
     "cliqAccountLabel": "The name your bank will show",
     "screenshotAttached": "Screenshot attached",
@@ -987,6 +988,8 @@
     "waitlistBody": "{{venue}}, {{time}}. First to reserve gets it.",
     "announcementTitle": "Professional of Badminton",
     "announcementBody": "{{preview}}",
+    "cancelTitle": "{{name}} cancelled",
+    "cancelBody": "{{venue}}, {{time}}. {{count}} of {{capacity}} booked now.",
     "enablePrompt": "Turn on notifications to hear when a spot opens."
   },
   "states": {

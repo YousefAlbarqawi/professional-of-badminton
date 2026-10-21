@@ -24,15 +24,15 @@
  * database did not already write down.
  *
  * ── D70 ──────────────────────────────────────────────────
- * Two kinds, both from `push_job_kind`, which has two values. A job of any
- * other shape cannot exist, so this function has no third branch and no way to
- * grow one without a migration.
+ * Three kinds, from `push_job_kind`: the two in section 18, and
+ * `booking_cancelled` (October 2026), which tells the coach a player left.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { formatAmmanTime } from '../_shared/ammanTime.ts';
 import {
   announcementContent,
+  cancelContent,
   waitlistContent,
   type PushContent,
   type PushLocale,
@@ -57,7 +57,7 @@ interface DeviceRow {
 
 interface ClaimedJob {
   jobId: string;
-  kind: 'waitlist_spot' | 'announcement';
+  kind: 'waitlist_spot' | 'announcement' | 'booking_cancelled';
   sessionId: string | null;
   announcementId: string | null;
   payload: Record<string, unknown>;
@@ -112,6 +112,19 @@ function composeMessages(job: ClaimedJob): ExpoMessage[] {
         locale,
       );
       data = { type: 'waitlist_spot', sessionId: job.sessionId };
+    } else if (job.kind === 'booking_cancelled') {
+      if (job.sessionId === null) continue;
+      content = cancelContent(
+        {
+          name: readString(job.payload, 'name'),
+          venue: readString(job.payload, locale === 'en' ? 'venueEn' : 'venueAr'),
+          time: formatAmmanTime(readString(job.payload, 'startsAt'), locale),
+          count: readString(job.payload, 'count'),
+          capacity: readString(job.payload, 'capacity'),
+        },
+        locale,
+      );
+      data = { type: 'booking_cancelled', sessionId: job.sessionId };
     } else {
       if (job.announcementId === null) continue;
       content = announcementContent({ preview: readString(job.payload, 'preview') }, locale);

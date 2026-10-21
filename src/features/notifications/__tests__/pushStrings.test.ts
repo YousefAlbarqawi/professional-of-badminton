@@ -30,6 +30,8 @@ describe('the push string table is the deck', () => {
       waitlistBody: en.notifications.waitlistBody,
       announcementTitle: en.notifications.announcementTitle,
       announcementBody: en.notifications.announcementBody,
+      cancelTitle: en.notifications.cancelTitle,
+      cancelBody: en.notifications.cancelBody,
     });
   });
 
@@ -39,6 +41,8 @@ describe('the push string table is the deck', () => {
       waitlistBody: ar.notifications.waitlistBody,
       announcementTitle: ar.notifications.announcementTitle,
       announcementBody: ar.notifications.announcementBody,
+      cancelTitle: ar.notifications.cancelTitle,
+      cancelBody: ar.notifications.cancelBody,
     });
   });
 });

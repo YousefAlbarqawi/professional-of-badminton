@@ -33,12 +33,16 @@ export const PUSH_STRINGS = {
     waitlistBody: '{{venue}}, {{time}}. First to reserve gets it.',
     announcementTitle: 'Professional of Badminton',
     announcementBody: '{{preview}}',
+    cancelTitle: '{{name}} cancelled',
+    cancelBody: '{{venue}}, {{time}}. {{count}} of {{capacity}} booked now.',
   },
   ar: {
     waitlistTitle: 'تفرّغ مكان',
     waitlistBody: '{{venue}}، {{time}}. من يحجز أولًا يأخذه.',
     announcementTitle: 'Professional of Badminton',
     announcementBody: '{{preview}}',
+    cancelTitle: 'ألغى {{name}} حجزه',
+    cancelBody: '{{venue}}، {{time}}. المحجوز الآن {{count}} من {{capacity}}.',
   },
 } as const;
 
@@ -81,5 +85,18 @@ export function announcementContent(values: { preview: string }, locale: PushLoc
   return {
     title: strings.announcementTitle,
     body: interpolate(strings.announcementBody, values),
+  };
+}
+
+/** The coach's notice that a player cancelled, with the session's new count. */
+export function cancelContent(
+  values: { name: string; venue: string; time: string; count: string; capacity: string },
+  locale: PushLocale,
+): PushContent {
+  const strings = PUSH_STRINGS[locale];
+
+  return {
+    title: interpolate(strings.cancelTitle, values),
+    body: interpolate(strings.cancelBody, values),
   };
 }
