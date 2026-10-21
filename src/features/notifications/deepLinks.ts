@@ -64,6 +64,13 @@ export function notificationTarget(
           };
     }
 
+    case 'booking_cancelled': {
+      if (tree !== 'admin') return null;
+      const sessionId = readString(data, 'sessionId');
+      if (sessionId === null) return null;
+      return { tree: 'admin', tab: 'Today', screen: 'SessionManage', params: { sessionId } };
+    }
+
     default:
       return null;
   }

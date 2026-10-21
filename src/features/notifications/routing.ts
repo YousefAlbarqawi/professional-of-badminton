@@ -51,6 +51,9 @@ export function navigateToTarget(target: NotificationTarget): void {
     case 'More':
       navigationRef.navigate('More', { screen: target.screen, params: target.params });
       return;
+    case 'Today':
+      navigationRef.navigate('Today', { screen: target.screen, params: target.params });
+      return;
   }
 }
 

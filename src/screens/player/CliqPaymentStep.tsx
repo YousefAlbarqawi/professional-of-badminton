@@ -81,16 +81,21 @@ export const CliqPaymentStep: React.FC<CliqPaymentStepProps> = ({
           {t('payment.cliqTransferTo')}
         </Text>
 
-        <Text variant="title" testID="cliq-alias">
-          {config.cliqAlias}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: theme.spacing.sm }}>
+          <Text variant="title" testID="cliq-alias">
+            {config.cliqAlias}
+          </Text>
+          <Text variant="small" tone="secondary" testID="cliq-zain-cash">
+            {t('payment.zainCash')}
+          </Text>
+        </View>
 
         <View style={{ paddingTop: theme.spacing.sm }}>
           <Text variant="caption" tone="tertiary">
             {t('payment.cliqAccountLabel')}
           </Text>
           <Text variant="small" tone="secondary" testID="cliq-account-name">
-            {config.cliqAccountName}
+            {config.cliqAccountName} · {t('payment.zainCash')}
           </Text>
         </View>
 

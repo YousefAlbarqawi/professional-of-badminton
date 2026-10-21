@@ -10,7 +10,7 @@
  * `push_job_kind` in migration 0034. All three have to agree, and the
  * integration suite asserts the enum has no third value.
  */
-export type NotificationKind = 'waitlist_spot' | 'announcement';
+export type NotificationKind = 'waitlist_spot' | 'announcement' | 'booking_cancelled';
 
 /** Which navigator is currently mounted. 14.0 gives an account one, never both. */
 export type NavigationTree = 'player' | 'admin';
@@ -39,6 +39,12 @@ export type NotificationTarget =
       tab: 'More';
       screen: 'AnnouncementDetail';
       params: { announcementId: string };
+    }
+  | {
+      tree: 'admin';
+      tab: 'Today';
+      screen: 'SessionManage';
+      params: { sessionId: string };
     };
 
 export interface DeviceTokenRegistration {

@@ -299,7 +299,7 @@ describe('the CliQ path, 14.8 and 10.1', () => {
     await fireEvent.press(screen.getByTestId('payment-option-cliq'));
 
     expect(screen.getByTestId('cliq-account-name').children.join('')).toBe(
-      'MOHAMMAD YOUSEF A. ABUDABBOUR',
+      'MOHAMMAD YOUSEF A. ABUDABBOUR · Zain Cash',
     );
   });
 
