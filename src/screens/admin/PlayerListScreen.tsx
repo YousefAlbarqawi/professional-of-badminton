@@ -230,7 +230,7 @@ export const PlayerListScreen: React.FC<Props> = ({ navigation }) => {
           />
           {directory.data === undefined ? null : (
             <Text variant="caption" tone="tertiary" style={{ flex: 1 }} testID="player-count">
-              {t('admin.players.count', { count: players.length })}
+              {t('admin.players.count', { count: directory.data.pages[0]?.totalCount ?? 0 })}
             </Text>
           )}
         </View>

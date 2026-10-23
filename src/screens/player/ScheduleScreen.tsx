@@ -70,7 +70,7 @@ export const ScheduleScreen: React.FC<Props> = ({ navigation }) => {
           status={item.status}
           isBooked={item.isBooked}
           // 5.2: a session that started at 13:00 is shown as closed, not
-          // hidden. The cutoff is an hour before the start, so this goes amber
+          // hidden. The cutoff is 15 minutes before the start, so this goes amber
           // before the session itself begins.
           isClosed={isPastReservationCutoff(item.startsAt, nowInAmman())}
           onPress={() => openSession(item.id)}

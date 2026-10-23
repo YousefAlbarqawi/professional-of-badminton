@@ -57,6 +57,8 @@ export interface PlayerDirectoryPage {
   players: DirectoryPlayer[];
   /** `null` once the last row has been seen. Literally the previous page's last row. */
   nextCursor: DirectoryPlayer | null;
+  /** Every player matching the filters, not just the ones loaded so far. */
+  totalCount: number;
 }
 
 /**
@@ -124,5 +126,9 @@ export async function fetchPlayerPage(
   const hasMore = rows.length > PLAYER_PAGE_SIZE;
   const players = hasMore ? rows.slice(0, PLAYER_PAGE_SIZE) : rows;
 
-  return { players, nextCursor: hasMore ? (players.at(-1) ?? null) : null };
+  // An empty page has no row to carry the total, and an empty page past the
+  // first never happens: `nextCursor` is null whenever the last page was short.
+  const totalCount = data[0]?.total_count ?? 0;
+
+  return { players, nextCursor: hasMore ? (players.at(-1) ?? null) : null, totalCount };
 }

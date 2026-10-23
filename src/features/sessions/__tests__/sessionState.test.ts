@@ -16,6 +16,7 @@ import {
 import { parseInstant } from '@/lib/time';
 
 const HOUR = 60 * 60 * 1000;
+const CUTOFF = 15 * 60 * 1000;
 
 /** 2026-08-24 is a Monday. 19:00 Amman is 16:00 UTC. */
 const START = parseInstant('2026-08-24T16:00:00Z');
@@ -68,16 +69,16 @@ describe('sessionActionState', () => {
     expect(sessionActionState(input({ isBooked: true, now: at(-3 * HOUR) }))).toBe('booked_locked');
   });
 
-  it('closes booking one hour before the start', () => {
-    expect(sessionActionState(input({ now: at(-HOUR + 60_000) }))).toBe('closed');
-    expect(sessionActionState(input({ now: at(-HOUR) }))).toBe('closed');
-    expect(sessionActionState(input({ now: at(-HOUR - 60_000) }))).toBe('open');
+  it('closes booking 15 minutes before the start', () => {
+    expect(sessionActionState(input({ now: at(-CUTOFF + 60_000) }))).toBe('closed');
+    expect(sessionActionState(input({ now: at(-CUTOFF) }))).toBe('closed');
+    expect(sessionActionState(input({ now: at(-CUTOFF - 60_000) }))).toBe('open');
   });
 
   it('closes booking for a waitlisted player too, once the cutoff passes', () => {
-    // D28: a spot opening inside the last hour is invisible to the list, so
+    // D28: a spot opening inside the last 15 minutes is invisible to the list, so
     // offering him control over it would be a lie.
-    expect(sessionActionState(input({ isOnWaitlist: true, now: at(-HOUR + 60_000) }))).toBe(
+    expect(sessionActionState(input({ isOnWaitlist: true, now: at(-CUTOFF + 60_000) }))).toBe(
       'closed',
     );
   });
@@ -142,9 +143,9 @@ describe('sessionActionState', () => {
 });
 
 describe('isPastReservationCutoff', () => {
-  it('draws the line one hour before the start', () => {
-    expect(isPastReservationCutoff(START, at(-HOUR - 1))).toBe(false);
-    expect(isPastReservationCutoff(START, at(-HOUR))).toBe(true);
+  it('draws the line 15 minutes before the start', () => {
+    expect(isPastReservationCutoff(START, at(-CUTOFF - 1))).toBe(false);
+    expect(isPastReservationCutoff(START, at(-CUTOFF))).toBe(true);
   });
 });
 

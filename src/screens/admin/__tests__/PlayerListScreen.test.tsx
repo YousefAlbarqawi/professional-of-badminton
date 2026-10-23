@@ -54,6 +54,8 @@ interface Setup {
   isFetching?: boolean;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
+  /** What the server says matches the filters. Defaults to the rows given. */
+  totalCount?: number;
 }
 
 /** Reset in `renderScreen`, so a test can assert on it after rendering. */
@@ -61,6 +63,7 @@ let fetchNextPage = jest.fn();
 
 async function renderScreen(options: Setup = {}, locale: Locale = 'en'): Promise<RenderResult> {
   const pages = options.pages ?? [options.players ?? PLAYERS];
+  const totalCount = options.totalCount ?? pages.flat().length;
   fetchNextPage = jest.fn();
 
   mockDirectory.mockReturnValue({
@@ -68,7 +71,7 @@ async function renderScreen(options: Setup = {}, locale: Locale = 'en'): Promise
       options.isError === true
         ? undefined
         : {
-            pages: pages.map((players) => ({ players, nextCursor: null })),
+            pages: pages.map((players) => ({ players, nextCursor: null, totalCount })),
             pageParams: pages.map(() => null),
           },
     isPending: options.isPending ?? false,
@@ -228,6 +231,16 @@ describe('the directory is paged, migration 0041', () => {
     expect(screen.getByText('Ahmad Nasser')).toBeTruthy();
     expect(screen.getByText('Lina Haddad')).toBeTruthy();
     expect(screen.getByText('Sami Odeh')).toBeTruthy();
+  });
+
+  it('counts every matching player, not just the first page', async () => {
+    const screen = await renderScreen({ pages: [PLAYERS], totalCount: 69, hasNextPage: true });
+    expect(screen.getByTestId('player-count').children.join('')).toBe('69 players');
+  });
+
+  it('keeps the same count as more pages load', async () => {
+    const screen = await renderScreen({ pages: [PLAYERS, PLAYERS], totalCount: 69 });
+    expect(screen.getByTestId('player-count').children.join('')).toBe('69 players');
   });
 
   it('asks for the next page when the list end is reached', async () => {

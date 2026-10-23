@@ -334,8 +334,8 @@ describe('the primary action, by state', () => {
     expect(screen.getByText('Message the coach')).toBeTruthy();
   });
 
-  it('shows a disabled Booking closed after the one hour cutoff', async () => {
-    setup({ now: new Date(START.getTime() - 30 * 60 * 1000) });
+  it('shows a disabled Booking closed after the 15 minute cutoff', async () => {
+    setup({ now: new Date(START.getTime() - 10 * 60 * 1000) });
 
     const screen = await renderScreen();
 
@@ -388,7 +388,7 @@ describe('the primary action, by state', () => {
     ],
     ['booked-cancellable', { isBooked: true, now: new Date(START.getTime() - 4 * HOUR) }],
     ['booked-locked', { isBooked: true, now: new Date(START.getTime() - 2 * HOUR) }],
-    ['closed', { now: new Date(START.getTime() - 30 * 60 * 1000) }],
+    ['closed', { now: new Date(START.getTime() - 10 * 60 * 1000) }],
     ['cancelled', { session: session({ status: 'cancelled' }) }],
     ['ended', { now: new Date(END.getTime() + HOUR) }],
   ];

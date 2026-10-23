@@ -2236,6 +2236,7 @@ export type Database = {
           owed_fils: number
           player_id: string
           tier: Database["public"]["Enums"]["tier"]
+          total_count: number
           visibility: Database["public"]["Enums"]["visibility_level"]
         }[]
       }
