@@ -648,8 +648,8 @@
       "title": "Add a coach",
       "empty": "No coaches to add.",
       "onSession": "Already in this session",
-      "onNight": "Already added tonight. The {{fee}} fee is counted once.",
-      "feeLine": "{{fee}} for the night.",
+      "onNight": "Already added tonight. Two sessions are {{fee}} in total.",
+      "feeLine": "{{fee}} for one session, {{twoFee}} for two the same night.",
       "isPaid": "Fee paid",
       "isUnpaid": "Fee not paid yet",
       "add": "Add coach"
@@ -703,6 +703,8 @@
       "confirmBody_many": "{{count}} rows will be marked as reviewed."
     },
     "profile": {
+      "removeHistoryTitle": "Remove this entry?",
+      "removeHistoryBody": "It disappears from this history. The player's credits and tier stay exactly as they are.",
       "title": "Player",
       "joined": "Joined {{date}}",
       "tier": {

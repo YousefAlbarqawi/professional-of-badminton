@@ -10,10 +10,10 @@
  * anything he pays. He takes a court slot and pays nothing, per D47, which is
  * why there is no payment method here at all.
  *
- * The daily fee is a constant here rather than a read. It is effective dated
- * in `coach_fee_rates` and the server is what charges it; this line is the
- * coach being reminded what a night costs, and 12.1 and D76 both fix it at
- * 10 JD.
+ * The fees are constants here rather than a read. They are effective dated
+ * in `coach_fee_rates` and the server is what charges them; this line is the
+ * coach being reminded what a night costs: 10 JD for one session, 15 JD for
+ * two the same night (D76 revised).
  */
 import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -34,8 +34,10 @@ export interface AddCoachSheetProps {
   onClose: () => void;
 }
 
-/** D76: an assistant coach costs 10 JD per day, not per session. */
+/** D76 revised: one session that night, standard or extended. */
 const DAILY_FEE = fils(10);
+/** D76 revised: two or more sessions the same night, in total. */
+const TWO_SESSION_FEE = fils(15);
 
 type FeeSegment = 'unpaid' | 'paid';
 
@@ -78,7 +80,10 @@ export const AddCoachSheet: React.FC<AddCoachSheetProps> = ({ isVisible, session
       testID="add-coach-sheet"
     >
       <Text variant="small" tone="secondary">
-        {t('admin.addCoach.feeLine', { fee: formatMoney(DAILY_FEE, theme.locale) })}
+        {t('admin.addCoach.feeLine', {
+          fee: formatMoney(DAILY_FEE, theme.locale),
+          twoFee: formatMoney(TWO_SESSION_FEE, theme.locale),
+        })}
       </Text>
 
       {(options.data ?? []).length === 0 ? (
@@ -95,10 +100,10 @@ export const AddCoachSheet: React.FC<AddCoachSheetProps> = ({ isVisible, session
               option.isOnSession
                 ? t('admin.addCoach.onSession')
                 : option.isOnNight
-                  ? // D76: the 10 JD is counted once for the night, so adding
-                    // him to a second session costs nothing extra.
+                  ? // D76 revised: a second session that night takes his fee
+                    // for the night from 10 JD to 15 JD in total.
                     t('admin.addCoach.onNight', {
-                      fee: formatMoney(DAILY_FEE, theme.locale),
+                      fee: formatMoney(TWO_SESSION_FEE, theme.locale),
                     })
                   : undefined
             }

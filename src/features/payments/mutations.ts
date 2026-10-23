@@ -26,6 +26,7 @@ import {
   confirmSessionReview,
   createCliqBooking,
   deleteBalanceEntry,
+  hideHistoryItem,
   recordPayment,
   reopenSessionReview,
   setPlayerRate,
@@ -33,6 +34,7 @@ import {
   setPlayerTier,
   setPlayerVisibility,
   type CliqBookingInput,
+  type HideHistoryItemInput,
   type ManualBalanceInput,
   type SetPlayerRateInput,
 } from './api';
@@ -187,5 +189,17 @@ export function useSetPlayerRole(): UseMutationResult<void, Error, SetPlayerRole
   return useMutation({
     mutationFn: (input: SetPlayerRoleInput) => setPlayerRole(input.playerId, input.role),
     onSuccess: invalidate,
+  });
+}
+
+/** 15.8's *Remove* on a tier or credit history row. Hides it; changes no balance. */
+export function useHideHistoryItem(): UseMutationResult<void, Error, HideHistoryItemInput> {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: HideHistoryItemInput) => hideHistoryItem(input),
+    onSuccess: (_data, input) => {
+      void queryClient.invalidateQueries({ queryKey: paymentKeys.hiddenHistory(input.playerId) });
+    },
   });
 }

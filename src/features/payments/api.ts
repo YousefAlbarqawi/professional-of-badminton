@@ -480,6 +480,47 @@ export async function fetchPlayerTierHistory(playerId: string): Promise<TierChan
     }));
 }
 
+/** What a *Remove* in 15.8's tier or credit history hides. */
+export type HiddenHistoryKind = 'tier_change' | 'credit_transaction';
+
+export interface HiddenHistoryItems {
+  tierChanges: ReadonlySet<string>;
+  creditTransactions: ReadonlySet<string>;
+}
+
+/**
+ * Rows the coach has removed from this player's tier and credit history.
+ * Hidden, not deleted: migration 20261024130100 says why.
+ */
+export async function fetchHiddenHistoryItems(playerId: string): Promise<HiddenHistoryItems> {
+  const { data, error } = await supabase
+    .from('hidden_history_items')
+    .select('item_kind, item_id')
+    .eq('player_id', playerId);
+
+  if (error) throw error;
+
+  const ids = (kind: HiddenHistoryKind): Set<string> =>
+    new Set(data.filter((row) => row.item_kind === kind).map((row) => row.item_id));
+
+  return { tierChanges: ids('tier_change'), creditTransactions: ids('credit_transaction') };
+}
+
+export interface HideHistoryItemInput {
+  playerId: string;
+  kind: HiddenHistoryKind;
+  itemId: string;
+}
+
+export async function hideHistoryItem(input: HideHistoryItemInput): Promise<void> {
+  const { error } = await supabase.from('hidden_history_items').insert({
+    player_id: input.playerId,
+    item_kind: input.kind,
+    item_id: input.itemId,
+  });
+  if (error) throw error;
+}
+
 // ── 15.8 sections 2, 3, 4 and 8: guarded profile columns ────
 // Staff already has `UPDATE` on `profiles` (migration 0012's
 // profiles_update_staff), and 0009's trg_guard_profile is what actually

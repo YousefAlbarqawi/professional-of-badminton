@@ -18,6 +18,8 @@ import type { Subscription } from '@/features/subscriptions/types';
 
 import { PlayerProfileScreen } from '../PlayerProfileScreen';
 
+import type { HiddenHistoryItems } from '@/features/payments/api';
+
 jest.mock('@/lib/supabase');
 
 const mockIdentity = jest.fn();
@@ -28,12 +30,15 @@ const mockSubscriptions = jest.fn();
 const mockRole = jest.fn();
 const mockAdd = jest.fn();
 const mockDelete = jest.fn();
+const mockHide = jest.fn();
+const mockHidden = jest.fn();
 
 jest.mock('@/features/payments/queries', () => ({
   usePlayerIdentity: () => mockIdentity(),
   usePlayerBalance: () => mockBalance(),
   usePlayerRecentSessions: () => mockRecentSessions(),
   usePlayerTierHistory: () => mockTierHistory(),
+  useHiddenHistoryItems: () => mockHidden(),
 }));
 
 jest.mock('@/features/subscriptions/queries', () => ({
@@ -70,6 +75,7 @@ jest.mock('@/features/payments/mutations', () => {
   return {
     useAddBalanceEntry: () => idle(mockAdd),
     useDeleteBalanceEntry: () => idle(mockDelete),
+    useHideHistoryItem: () => idle(mockHide),
     useSetPlayerTier: () => idle(mockSetTier),
     useSetPlayerVisibility: () => idle(mockSetVisibility),
     useSetPlayerRate: () => idle(mockSetRate),
@@ -168,6 +174,7 @@ interface Setup {
   balanceQuery?: QueryOverrides;
   subscriptionsQuery?: QueryOverrides;
   tierHistoryQuery?: QueryOverrides & { data?: TierChangeEntry[] };
+  hidden?: HiddenHistoryItems;
 }
 
 async function renderProfile(options: Setup = {}, locale: Locale = 'en'): Promise<RenderResult> {
@@ -214,6 +221,10 @@ async function renderProfile(options: Setup = {}, locale: Locale = 'en'): Promis
     error: null,
     refetch: jest.fn(),
     ...options.tierHistoryQuery,
+  });
+  mockHidden.mockReturnValue({
+    data: options.hidden ?? { tierChanges: new Set(), creditTransactions: new Set() },
+    refetch: jest.fn(),
   });
   mockRole.mockReturnValue(options.role ?? 'coach');
 
@@ -349,6 +360,34 @@ describe('15.8 section 5, subscriptions', () => {
     expect(screen.getByTestId('credit-history-t1-delta').children.join('')).toBe('+40');
     expect(screen.getByTestId('credit-history-t2-delta').children.join('')).toBe('\u221213');
     expect(screen.getByText('used before the app')).toBeTruthy();
+  });
+
+  it('removes a history row by hiding it, never by touching credits', async () => {
+    const screen = await renderProfile();
+
+    await fireEvent.press(screen.getByTestId('credit-history-t2-remove'));
+    expect(
+      screen.getByText(
+        "It disappears from this history. The player's credits and tier stay exactly as they are.",
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(within(screen.getByTestId('history-remove-dialog')).getByText('Remove'));
+
+    expect(mockHide.mock.calls[0]?.[0]).toEqual({
+      playerId: 'p1',
+      kind: 'credit_transaction',
+      itemId: 't2',
+    });
+  });
+
+  it('leaves a removed row out of the history but keeps the balance', async () => {
+    const screen = await renderProfile({
+      hidden: { tierChanges: new Set(), creditTransactions: new Set(['t2']) },
+    });
+
+    expect(screen.queryByTestId('credit-history-t2')).toBeNull();
+    expect(screen.getByTestId('credit-history-t1')).toBeTruthy();
+    expect(screen.getByTestId('profile-credits-total').children.join('')).toBe('27');
   });
 
   it('offers Extend to the coach and not to an admin. D55', async () => {
@@ -558,6 +597,33 @@ describe('15.8 section 2, tier', () => {
       });
 
       expect(screen.getByTestId('tier-history-error')).toBeTruthy();
+    });
+
+    it('hides a removed change and leaves the tier alone', async () => {
+      const screen = await renderProfile({ role: 'coach', tierHistoryQuery: { data: [CHANGE] } });
+
+      await fireEvent.press(screen.getByTestId('tier-history-1-remove'));
+      await fireEvent.press(
+        within(screen.getByTestId('history-remove-dialog')).getByText('Remove'),
+      );
+
+      expect(mockHide.mock.calls[0]?.[0]).toEqual({
+        playerId: 'p1',
+        kind: 'tier_change',
+        itemId: '1',
+      });
+      expect(mockSetTier).not.toHaveBeenCalled();
+    });
+
+    it('does not list a change that was already removed', async () => {
+      const screen = await renderProfile({
+        role: 'coach',
+        tierHistoryQuery: { data: [CHANGE] },
+        hidden: { tierChanges: new Set(['1']), creditTransactions: new Set() },
+      });
+
+      expect(screen.queryByTestId('tier-history-1')).toBeNull();
+      expect(screen.getByText('No tier changes recorded.')).toBeTruthy();
     });
   });
 });

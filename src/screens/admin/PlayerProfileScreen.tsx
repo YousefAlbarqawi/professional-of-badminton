@@ -90,14 +90,17 @@ import {
 import { EmptyState, ErrorState } from '@/components/states';
 import { useMyProfile } from '@/features/players/queries';
 import { paymentErrorMessageKey } from '@/features/payments/errors';
+import type { HideHistoryItemInput } from '@/features/payments/api';
 import {
   useDeleteBalanceEntry,
+  useHideHistoryItem,
   useSetPlayerRate,
   useSetPlayerRole,
   useSetPlayerTier,
   useSetPlayerVisibility,
 } from '@/features/payments/mutations';
 import {
+  useHiddenHistoryItems,
   usePlayerBalance,
   usePlayerIdentity,
   usePlayerRecentSessions,
@@ -182,16 +185,25 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
   // gated the same way Extend and section 8's role toggle already are —
   // an admin never issues the request at all.
   const tierHistory = usePlayerTierHistory(playerId, isCoach);
+  const hiddenHistory = useHiddenHistoryItems(playerId);
+  const hideHistoryItem = useHideHistoryItem();
 
   const [isAdding, setIsAdding] = useState(false);
   const [deleting, setDeleting] = useState<BalanceEntry | null>(null);
   const [extending, setExtending] = useState<Subscription | null>(null);
   const [pendingRole, setPendingRole] = useState<PlayerIdentity['role'] | null>(null);
+  const [removingHistory, setRemovingHistory] = useState<HideHistoryItemInput | null>(null);
 
   const openAdd = useCallback((): void => setIsAdding(true), []);
   const closeAdd = useCallback((): void => setIsAdding(false), []);
   const closeDelete = useCallback((): void => setDeleting(null), []);
   const closeRoleConfirm = useCallback((): void => setPendingRole(null), []);
+  const closeRemoveHistory = useCallback((): void => setRemovingHistory(null), []);
+
+  const confirmRemoveHistory = useCallback((): void => {
+    if (removingHistory === null) return;
+    hideHistoryItem.mutate(removingHistory, { onSuccess: () => setRemovingHistory(null) });
+  }, [hideHistoryItem, removingHistory]);
 
   const chooseTier = useCallback(
     (tier: Tier | null): void => setTier.mutate({ playerId, tier }),
@@ -214,8 +226,9 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
     void balance.refetch();
     void recentSessions.refetch();
     void subscriptions.refetch();
+    void hiddenHistory.refetch();
     if (isCoach) void tierHistory.refetch();
-  }, [balance, identity, isCoach, recentSessions, subscriptions, tierHistory]);
+  }, [balance, hiddenHistory, identity, isCoach, recentSessions, subscriptions, tierHistory]);
 
   const closeExtend = useCallback((): void => setExtending(null), []);
 
@@ -246,7 +259,17 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
     () => splitSubscriptions(subscriptions.data ?? [], today),
     [subscriptions.data, today],
   );
-  const history = useMemo(() => ledgerHistory(subscriptions.data ?? []), [subscriptions.data]);
+  const hiddenCredits = hiddenHistory.data?.creditTransactions;
+  const history = useMemo(
+    () =>
+      ledgerHistory(subscriptions.data ?? []).filter((txn) => hiddenCredits?.has(txn.id) !== true),
+    [hiddenCredits, subscriptions.data],
+  );
+  const hiddenTierChanges = hiddenHistory.data?.tierChanges;
+  const tierChanges = useMemo(
+    () => (tierHistory.data ?? []).filter((change) => hiddenTierChanges?.has(change.id) !== true),
+    [hiddenTierChanges, tierHistory.data],
+  );
 
   const packageName = useCallback(
     (subscription: Subscription): string =>
@@ -340,14 +363,14 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
                       isRetrying={tierHistory.isFetching}
                       testID="tier-history-error"
                     />
-                  ) : tierHistory.data === undefined || tierHistory.data.length === 0 ? (
+                  ) : tierChanges.length === 0 ? (
                     <EmptyState
                       message={t('admin.profile.tier.historyEmpty')}
                       showWhatsApp={false}
                       testID="tier-history-empty"
                     />
                   ) : (
-                    tierHistory.data.map((change) => (
+                    tierChanges.map((change) => (
                       <TierChangeRow
                         key={change.id}
                         testID={`tier-history-${change.id}`}
@@ -355,6 +378,9 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
                         toTier={change.toTier}
                         actorName={change.actorName}
                         createdAt={change.createdAt}
+                        onRemove={() =>
+                          setRemovingHistory({ playerId, kind: 'tier_change', itemId: change.id })
+                        }
                       />
                     ))
                   )}
@@ -500,6 +526,9 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
                   reason={txn.reason}
                   note={txn.note}
                   createdAt={txn.createdAt}
+                  onRemove={() =>
+                    setRemovingHistory({ playerId, kind: 'credit_transaction', itemId: txn.id })
+                  }
                 />
               ))}
             </>
@@ -699,6 +728,23 @@ export const PlayerProfileScreen: React.FC<Props> = ({ navigation, route }) => {
         isConfirming={deleteEntry.isPending}
         isDestructive
         testID="balance-delete-dialog"
+      />
+
+      <Dialog
+        isVisible={removingHistory !== null}
+        title={t('admin.profile.removeHistoryTitle')}
+        message={
+          hideHistoryItem.isError
+            ? t(paymentErrorMessageKey(hideHistoryItem.error))
+            : t('admin.profile.removeHistoryBody')
+        }
+        confirmLabel={t('common.remove')}
+        cancelLabel={t('common.cancel')}
+        onConfirm={confirmRemoveHistory}
+        onCancel={closeRemoveHistory}
+        isConfirming={hideHistoryItem.isPending}
+        isDestructive
+        testID="history-remove-dialog"
       />
 
       {/* 15.8 section 8, D16. Promoting and demoting both confirm: 17.4 asks

@@ -8,6 +8,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { Locale } from '@/lib/money';
 
 import {
+  fetchHiddenHistoryItems,
   fetchMoneySummary,
   fetchPlayerBalance,
   fetchPlayerIdentity,
@@ -16,6 +17,7 @@ import {
   fetchProofUrl,
   fetchSessionReview,
   fetchSessionsMoneySummary,
+  type HiddenHistoryItems,
 } from './api';
 import type {
   MoneySummary,
@@ -39,6 +41,7 @@ export const paymentKeys = {
   recentSessions: (playerId: string, locale: Locale) =>
     ['payments', 'recentSessions', playerId, locale] as const,
   tierHistory: (playerId: string) => ['payments', 'tierHistory', playerId] as const,
+  hiddenHistory: (playerId: string) => ['payments', 'hiddenHistory', playerId] as const,
 };
 
 function useLocale(): Locale {
@@ -155,5 +158,13 @@ export function usePlayerTierHistory(
     queryKey: paymentKeys.tierHistory(playerId),
     queryFn: () => fetchPlayerTierHistory(playerId),
     enabled: isEnabled,
+  });
+}
+
+/** The rows a *Remove* has hidden from 15.8's tier and credit history. */
+export function useHiddenHistoryItems(playerId: string): UseQueryResult<HiddenHistoryItems, Error> {
+  return useQuery({
+    queryKey: paymentKeys.hiddenHistory(playerId),
+    queryFn: () => fetchHiddenHistoryItems(playerId),
   });
 }

@@ -15,7 +15,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { Text } from '@/components/primitives';
+import { Button, Text } from '@/components/primitives';
 import { reasonLabelKey } from '@/features/subscriptions/creditLedger';
 import type { CreditReason } from '@/features/subscriptions/types';
 import { formatSessionDate, parseInstant } from '@/lib/time';
@@ -30,6 +30,8 @@ export interface CreditHistoryRowProps {
   createdAt: string;
   /** Which subscription it moved, when more than one is on screen. */
   subscriptionLabel?: string | undefined;
+  /** 15.8's *Remove*, on the coach's profile view only. Hides the row. */
+  onRemove?: (() => void) | undefined;
   testID?: string | undefined;
 }
 
@@ -45,6 +47,7 @@ export const CreditHistoryRow: React.FC<CreditHistoryRowProps> = ({
   note,
   createdAt,
   subscriptionLabel,
+  onRemove,
   testID,
 }) => {
   const { t } = useTranslation();
@@ -87,6 +90,14 @@ export const CreditHistoryRow: React.FC<CreditHistoryRowProps> = ({
       >
         {formatDelta(delta)}
       </Text>
+      {onRemove === undefined ? null : (
+        <Button
+          label={t('common.remove')}
+          onPress={onRemove}
+          variant="ghost"
+          {...(testID === undefined ? {} : { testID: `${testID}-remove` })}
+        />
+      )}
     </View>
   );
 };
