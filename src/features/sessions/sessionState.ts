@@ -40,11 +40,11 @@ export type SessionActionState =
   | 'cancelled'
   /** The session is over. See the note above. */
   | 'ended'
-  /** Booked, more than 3 hours out: *Cancel my reservation*, secondary. */
+  /** Booked, more than 1 hour out: *Cancel my reservation*, secondary. */
   | 'booked_cancellable'
-  /** Booked, less than 3 hours out: disabled, plus WhatsApp. D24. */
+  /** Booked, less than 1 hour out: disabled, plus WhatsApp. D24. */
   | 'booked_locked'
-  /** Not booked, past the 15 minute cutoff: disabled *Booking closed*. D21. */
+  /** Not booked, past the 30 minute cutoff: disabled *Booking closed*. D21. */
   | 'closed'
   /** On the waiting list: *Leave the waiting list*, plus the explainer. */
   | 'on_waitlist'
@@ -68,8 +68,8 @@ export interface SessionActionInput {
 /** Statuses that mean the session has already happened. 5.5. */
 const FINISHED_STATUSES: readonly SessionStatus[] = ['pending_review', 'confirmed', 'locked'];
 
-/** D21: reservations close 15 minutes before start. */
-const RESERVATION_CUTOFF_MS = 15 * 60 * 1000;
+/** D21: reservations close 30 minutes before start. */
+const RESERVATION_CUTOFF_MS = 30 * 60 * 1000;
 
 export function isPastReservationCutoff(startsAt: Date, now: Date): boolean {
   return now.getTime() >= startsAt.getTime() - RESERVATION_CUTOFF_MS;
@@ -85,7 +85,7 @@ export function sessionActionState(input: SessionActionInput): SessionActionStat
   }
 
   if (isBooked) {
-    // D23 and D24: he may cancel until three hours before start, and not a
+    // D23 and D24: he may cancel until one hour before start, and not a
     // minute after. The server checks the same boundary again.
     return isWithinCancellationWindow(startsAt, now) ? 'booked_cancellable' : 'booked_locked';
   }

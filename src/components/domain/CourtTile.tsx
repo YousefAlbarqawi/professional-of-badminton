@@ -19,8 +19,13 @@
  */
 import React, { useCallback, useMemo } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Gesture, GestureDetector, type GestureType } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  type SharedValue,
+} from 'react-native-reanimated';
 
 import { Text } from '@/components/primitives';
 import type { BoardPlayer } from '@/features/matchmaking/boardTypes';
@@ -37,10 +42,17 @@ export interface CourtTileProps {
   /** Already translated. Read out for the tile and used as the press label. */
   accessibilityLabel: string;
   onPress: () => void;
-  /** The board measures every tile when a drag begins. */
-  onDragStart: () => void;
+  /** The board measures every tile when a drag begins. False if one is underway. */
+  onDragStart: () => boolean;
+  /** The finger's window Y, for scrolling at the screen edges. */
+  onDragMove: (y: number) => void;
+  onDragEnd: () => void;
   /** Window coordinates of the release point, for the board to hit test. */
   onDrop: (x: number, y: number) => void;
+  /** How far the list has scrolled since this drag began. */
+  scrollDelta: SharedValue<number>;
+  /** The second-finger scroll, which has to run alongside this drag. */
+  scrollGestureRef: React.RefObject<GestureType | undefined>;
   registerNode: (node: View | null) => void;
   testID?: string;
 }
@@ -55,7 +67,11 @@ export const CourtTile: React.FC<CourtTileProps> = ({
   accessibilityLabel,
   onPress,
   onDragStart,
+  onDragMove,
+  onDragEnd,
   onDrop,
+  scrollDelta,
+  scrollGestureRef,
   registerNode,
   testID,
 }) => {
@@ -69,21 +85,29 @@ export const CourtTile: React.FC<CourtTileProps> = ({
       Gesture.Pan()
         .enabled(!isLocked)
         .activateAfterLongPress(DRAG_HOLD_MS)
+        .simultaneousWithExternalGesture(scrollGestureRef)
         .onStart(() => {
+          if (!onDragStart()) return;
           isDragging.value = true;
-          onDragStart();
         })
         .onUpdate((event) => {
+          if (!isDragging.value) return;
           offsetX.value = event.translationX;
           offsetY.value = event.translationY;
+          onDragMove(event.absoluteY);
         })
         .onEnd((event) => {
-          onDrop(event.absoluteX, event.absoluteY);
+          if (isDragging.value) onDrop(event.absoluteX, event.absoluteY);
         })
         .onFinalize(() => {
+          if (!isDragging.value) return;
+          // Once the list has moved, the spring would start from the wrong
+          // place, a whole scroll away from the finger.
+          const didScroll = scrollDelta.value !== 0;
           isDragging.value = false;
-          offsetX.value = withSpring(0);
-          offsetY.value = withSpring(0);
+          offsetX.value = didScroll ? 0 : withSpring(0);
+          offsetY.value = didScroll ? 0 : withSpring(0);
+          onDragEnd();
         })
         .runOnJS(true),
     // The three shared values are stable for the life of the component and
@@ -91,11 +115,14 @@ export const CourtTile: React.FC<CourtTileProps> = ({
     // this memo may modify a value another hook was handed, which is exactly
     // what a shared value is for.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isLocked, onDragStart, onDrop],
+    [isLocked, onDragEnd, onDragMove, onDragStart, onDrop, scrollGestureRef],
   );
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: offsetX.value }, { translateY: offsetY.value }],
+    transform: [
+      { translateX: offsetX.value },
+      { translateY: offsetY.value + (isDragging.value ? scrollDelta.value : 0) },
+    ],
     zIndex: isDragging.value ? 2 : 0,
     opacity: isDragging.value ? 0.9 : 1,
   }));

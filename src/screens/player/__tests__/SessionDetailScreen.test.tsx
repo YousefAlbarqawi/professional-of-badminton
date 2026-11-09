@@ -312,7 +312,7 @@ describe('the primary action, by state', () => {
     expect(screen.getByText('Leave the waiting list')).toBeTruthy();
   });
 
-  it('offers cancellation more than three hours out', async () => {
+  it('offers cancellation more than one hour out', async () => {
     setup({ isBooked: true, now: new Date(START.getTime() - 4 * HOUR) });
 
     const screen = await renderScreen();
@@ -322,19 +322,19 @@ describe('the primary action, by state', () => {
     expect(screen.getByText('Cancel my reservation')).toBeTruthy();
   });
 
-  it('disables cancellation inside three hours and points at WhatsApp', async () => {
+  it('disables cancellation inside one hour and points at WhatsApp', async () => {
     // D24: only the coach can remove him now.
-    setup({ isBooked: true, now: new Date(START.getTime() - 2 * HOUR) });
+    setup({ isBooked: true, now: new Date(START.getTime() - 0.5 * HOUR) });
 
     const screen = await renderScreen();
 
     expect(screen.getByTestId('action-booked-locked')).toBeTruthy();
     expect(screen.getByTestId('action-button').props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByText('Cancellations within 3 hours are handled by the coach.')).toBeTruthy();
+    expect(screen.getByText('Cancellations within 1 hour are handled by the coach.')).toBeTruthy();
     expect(screen.getByText('Message the coach')).toBeTruthy();
   });
 
-  it('shows a disabled Booking closed after the 15 minute cutoff', async () => {
+  it('shows a disabled Booking closed after the 30 minute cutoff', async () => {
     setup({ now: new Date(START.getTime() - 10 * 60 * 1000) });
 
     const screen = await renderScreen();
@@ -387,7 +387,7 @@ describe('the primary action, by state', () => {
       },
     ],
     ['booked-cancellable', { isBooked: true, now: new Date(START.getTime() - 4 * HOUR) }],
-    ['booked-locked', { isBooked: true, now: new Date(START.getTime() - 2 * HOUR) }],
+    ['booked-locked', { isBooked: true, now: new Date(START.getTime() - 0.5 * HOUR) }],
     ['closed', { now: new Date(START.getTime() - 10 * 60 * 1000) }],
     ['cancelled', { session: session({ status: 'cancelled' }) }],
     ['ended', { now: new Date(END.getTime() + HOUR) }],
@@ -487,9 +487,9 @@ describe('the actions', () => {
     expect(mockCancel.mock.calls[0]?.[0]).toBe('b1');
   });
 
-  it('cancels nothing from the disabled button inside three hours', async () => {
+  it('cancels nothing from the disabled button inside one hour', async () => {
     // D24. The button is there so the state is legible, and it is inert.
-    setup({ isBooked: true, now: new Date(START.getTime() - 2 * HOUR) });
+    setup({ isBooked: true, now: new Date(START.getTime() - 0.5 * HOUR) });
     const screen = await renderScreen();
 
     await fireEvent.press(screen.getByTestId('action-button'));

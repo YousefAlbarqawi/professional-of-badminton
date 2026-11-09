@@ -119,8 +119,8 @@ describe('the upcoming segment', () => {
     expect(screen.getByTestId('booking-card-b1-cancellable')).toBeTruthy();
   });
 
-  it('does not mark one inside the three hour window. D24', async () => {
-    setup([booking({ id: 'b1', startsInHours: 2 })]);
+  it('does not mark one inside the one hour window. D24', async () => {
+    setup([booking({ id: 'b1', startsInHours: 0.5 })]);
 
     const screen = await renderScreen();
 

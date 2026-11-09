@@ -16,7 +16,7 @@ import {
 import { parseInstant } from '@/lib/time';
 
 const HOUR = 60 * 60 * 1000;
-const CUTOFF = 15 * 60 * 1000;
+const CUTOFF = 30 * 60 * 1000;
 
 /** 2026-08-24 is a Monday. 19:00 Amman is 16:00 UTC. */
 const START = parseInstant('2026-08-24T16:00:00Z');
@@ -52,31 +52,31 @@ describe('sessionActionState', () => {
     expect(sessionActionState(input({ remaining: 0, isOnWaitlist: true }))).toBe('on_waitlist');
   });
 
-  it('offers cancellation more than three hours out', () => {
-    expect(sessionActionState(input({ isBooked: true, now: at(-3 * HOUR - 60_000) }))).toBe(
+  it('offers cancellation more than one hour out', () => {
+    expect(sessionActionState(input({ isBooked: true, now: at(-1 * HOUR - 60_000) }))).toBe(
       'booked_cancellable',
     );
   });
 
-  it('withdraws cancellation inside three hours', () => {
-    // D23 and D24, tested at 3h01m and 2h59m as 19.1 asks.
-    expect(sessionActionState(input({ isBooked: true, now: at(-3 * HOUR + 60_000) }))).toBe(
+  it('withdraws cancellation inside one hour', () => {
+    // D23 and D24, tested at 1h01m and 59m as 19.1 asks.
+    expect(sessionActionState(input({ isBooked: true, now: at(-1 * HOUR + 60_000) }))).toBe(
       'booked_locked',
     );
   });
 
-  it('treats exactly three hours out as too late', () => {
-    expect(sessionActionState(input({ isBooked: true, now: at(-3 * HOUR) }))).toBe('booked_locked');
+  it('treats exactly one hour out as too late', () => {
+    expect(sessionActionState(input({ isBooked: true, now: at(-1 * HOUR) }))).toBe('booked_locked');
   });
 
-  it('closes booking 15 minutes before the start', () => {
+  it('closes booking 30 minutes before the start', () => {
     expect(sessionActionState(input({ now: at(-CUTOFF + 60_000) }))).toBe('closed');
     expect(sessionActionState(input({ now: at(-CUTOFF) }))).toBe('closed');
     expect(sessionActionState(input({ now: at(-CUTOFF - 60_000) }))).toBe('open');
   });
 
   it('closes booking for a waitlisted player too, once the cutoff passes', () => {
-    // D28: a spot opening inside the last 15 minutes is invisible to the list, so
+    // D28: a spot opening inside the last 30 minutes is invisible to the list, so
     // offering him control over it would be a lie.
     expect(sessionActionState(input({ isOnWaitlist: true, now: at(-CUTOFF + 60_000) }))).toBe(
       'closed',
@@ -143,7 +143,7 @@ describe('sessionActionState', () => {
 });
 
 describe('isPastReservationCutoff', () => {
-  it('draws the line 15 minutes before the start', () => {
+  it('draws the line 30 minutes before the start', () => {
     expect(isPastReservationCutoff(START, at(-CUTOFF - 1))).toBe(false);
     expect(isPastReservationCutoff(START, at(-CUTOFF))).toBe(true);
   });

@@ -154,7 +154,7 @@ describe('what it shows', () => {
 });
 
 describe('the cancel button, subject to the window', () => {
-  it('appears more than three hours before start', async () => {
+  it('appears more than one hour before start', async () => {
     setup(booking({ startsInHours: 30 }));
 
     const screen = await renderScreen();
@@ -162,14 +162,14 @@ describe('the cancel button, subject to the window', () => {
     expect(screen.getByTestId('booking-cancel')).toBeTruthy();
   });
 
-  it('is replaced by the coach’s copy inside three hours. D24, 9.2', async () => {
-    setup(booking({ startsInHours: 2 }));
+  it('is replaced by the coach’s copy inside one hour. D24, 9.2', async () => {
+    setup(booking({ startsInHours: 0.5 }));
 
     const screen = await renderScreen();
 
     expect(screen.queryByTestId('booking-cancel')).toBeNull();
     expect(screen.getByTestId('booking-cancel-too-late')).toBeTruthy();
-    expect(screen.getByText('Cancellations within 3 hours are handled by the coach.')).toBeTruthy();
+    expect(screen.getByText('Cancellations within 1 hour are handled by the coach.')).toBeTruthy();
     expect(screen.getByText('Message the coach')).toBeTruthy();
   });
 

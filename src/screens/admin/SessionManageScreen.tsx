@@ -23,6 +23,7 @@
  */
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -50,6 +51,7 @@ import { MoveBookingSheet } from './MoveBookingSheet';
 import { RemoveBookingDialog } from './RemoveBookingDialog';
 import { RowActionsSheet } from './RowActionsSheet';
 import { statusLabelKey, statusTone } from './sessionStatus';
+import { useBoardDragScroll } from './useBoardDragScroll';
 
 type Props = NativeStackScreenProps<TodayStackParamList, 'SessionManage'>;
 
@@ -115,6 +117,13 @@ const SessionManageContent: React.FC<{
   const theme = useTheme();
 
   const roster = useSessionRoster(session.id);
+  const {
+    controller: dragScroll,
+    secondFingerGesture,
+    host,
+    list,
+    scrollViewProps,
+  } = useBoardDragScroll();
 
   const [tab, setTab] = useState<ManageTab>(initialTab);
   const [openSheet, setOpenSheet] = useState<'player' | 'guest' | 'coach' | null>(null);
@@ -186,68 +195,76 @@ const SessionManageContent: React.FC<{
   const isFull = entries.length >= session.occupancy.capacity;
 
   return (
-    <ScrollView
-      testID="session-manage"
-      style={{ backgroundColor: theme.colors.bg }}
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
-      refreshControl={
-        <RefreshControl
-          refreshing={roster.isFetching}
-          onRefresh={refetch}
-          tintColor={theme.colors.textSecondary}
-        />
-      }
-    >
-      <Card testID="manage-summary">
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-          <Text variant="title" style={{ flex: 1 }}>
-            {session.venue.name}
-          </Text>
-          <Chip label={t(statusLabelKey(session.status))} tone={statusTone(session.status)} />
-        </View>
-        <Text variant="body" tone="secondary">
-          {`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
-            session.startsAt,
-            session.endsAt,
-            theme.locale,
-          )}`}
-        </Text>
-        <View style={{ paddingTop: theme.spacing.sm }}>
-          <OccupancyBar
-            occupancy={{
-              ...session.occupancy,
-              taken: entries.length,
-              remaining: session.occupancy.capacity - entries.length,
-            }}
-            testID="manage-occupancy"
+    <GestureDetector gesture={secondFingerGesture}>
+      <View ref={host} collapsable={false} style={{ flex: 1 }}>
+        <ScrollView
+          ref={list}
+          {...scrollViewProps}
+          testID="session-manage"
+          style={{ backgroundColor: theme.colors.bg }}
+          contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
+          refreshControl={
+            <RefreshControl
+              refreshing={roster.isFetching}
+              onRefresh={refetch}
+              tintColor={theme.colors.textSecondary}
+            />
+          }
+        >
+          <Card testID="manage-summary">
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+              <Text variant="title" style={{ flex: 1 }}>
+                {session.venue.name}
+              </Text>
+              <Chip label={t(statusLabelKey(session.status))} tone={statusTone(session.status)} />
+            </View>
+            <Text variant="body" tone="secondary">
+              {`${formatSessionDay(session.startsAt, theme.locale)} · ${formatSessionTimeRange(
+                session.startsAt,
+                session.endsAt,
+                theme.locale,
+              )}`}
+            </Text>
+            <View style={{ paddingTop: theme.spacing.sm }}>
+              <OccupancyBar
+                occupancy={{
+                  ...session.occupancy,
+                  taken: entries.length,
+                  remaining: session.occupancy.capacity - entries.length,
+                }}
+                testID="manage-occupancy"
+              />
+            </View>
+          </Card>
+
+          <SegmentedControl
+            label={t('admin.manage.title')}
+            options={tabs}
+            value={tab}
+            onChange={setTab}
+            testID="manage-tabs"
           />
-        </View>
-      </Card>
 
-      <SegmentedControl
-        label={t('admin.manage.title')}
-        options={tabs}
-        value={tab}
-        onChange={setTab}
-        testID="manage-tabs"
-      />
-
-      {tab === 'courtBoard' ? (
-        // 13.10. D68 keeps it to staff, and D18 keeps players out of the
-        // tables underneath whatever a screen asks for.
-        <SessionCourtBoardTab session={session} onCancelSession={openSessionEdit} />
-      ) : tab === 'money' ? (
-        // 10.2, and it owns 15.2's remove dialog rather than a second one of
-        // its own: *Remove from session* is the same act with the same credit
-        // return prompt behind it, wherever it is reached from.
-        <SessionMoneyTab
-          session={session}
-          onRemove={setRemoving}
-          onOpenPlayer={openPlayerProfile}
-        />
-      ) : (
-        <View style={{ gap: theme.spacing.md }} testID="manage-players">
-          {/* 15.2's header buttons. D22 lets him add at any time, including
+          {tab === 'courtBoard' ? (
+            // 13.10. D68 keeps it to staff, and D18 keeps players out of the
+            // tables underneath whatever a screen asks for.
+            <SessionCourtBoardTab
+              session={session}
+              onCancelSession={openSessionEdit}
+              dragScroll={dragScroll}
+            />
+          ) : tab === 'money' ? (
+            // 10.2, and it owns 15.2's remove dialog rather than a second one of
+            // its own: *Remove from session* is the same act with the same credit
+            // return prompt behind it, wherever it is reached from.
+            <SessionMoneyTab
+              session={session}
+              onRemove={setRemoving}
+              onOpenPlayer={openPlayerProfile}
+            />
+          ) : (
+            <View style={{ gap: theme.spacing.md }} testID="manage-players">
+              {/* 15.2's header buttons. D22 lets him add at any time, including
               after the cutoff and during the session, so these are never
               disabled by the clock — only by capacity.
 
@@ -257,111 +274,113 @@ const SessionManageContent: React.FC<{
               the coach had to read rather than aim. A stacked list of equal
               targets is read once and hit thereafter — and the plus says what
               all three do without depending on the label. */}
-          <View style={{ gap: theme.spacing.sm }}>
-            <Button
-              label={t('admin.manage.addPlayer')}
-              onPress={openPlayer}
-              icon="add"
-              isDisabled={isFull}
-              isFullWidth
-              testID="manage-add-player"
-            />
-            <Button
-              label={t('admin.manage.addGuest')}
-              onPress={openGuest}
-              variant="secondary"
-              icon="add"
-              isDisabled={isFull}
-              isFullWidth
-              testID="manage-add-guest"
-            />
-            <Button
-              label={t('admin.manage.addCoach')}
-              onPress={openCoach}
-              variant="secondary"
-              icon="add"
-              isDisabled={isFull}
-              isFullWidth
-              testID="manage-add-coach"
-            />
-          </View>
-
-          {isFull ? (
-            <Text variant="small" tone="warning" testID="manage-full">
-              {t('admin.error.sessionFull')}
-            </Text>
-          ) : null}
-
-          {roster.isPending ? (
-            <SkeletonCard testID="roster-loading" />
-          ) : roster.isError ? (
-            <ErrorState
-              message={t(sessionErrorMessageKey(roster.error))}
-              onRetry={refetch}
-              isRetrying={roster.isFetching}
-              testID="roster-error"
-            />
-          ) : entries.length === 0 ? (
-            <EmptyState message={t('admin.manage.empty')} testID="roster-empty" />
-          ) : (
-            <Card>
-              {entries.map((entry) => (
-                <PlayerRow
-                  key={entry.bookingId}
-                  name={entry.displayName}
-                  tier={entry.tier}
-                  caption={
-                    entry.kind === 'guest'
-                      ? t('admin.manage.guestLabel')
-                      : entry.kind === 'coach'
-                        ? t('admin.manage.coachLabel')
-                        : undefined
-                  }
-                  trailing={<PaymentMethodChip method={entry.paymentMethod} />}
-                  onPress={() => setActionsFor(entry)}
-                  testID={`roster-row-${entry.bookingId}`}
+              <View style={{ gap: theme.spacing.sm }}>
+                <Button
+                  label={t('admin.manage.addPlayer')}
+                  onPress={openPlayer}
+                  icon="add"
+                  isDisabled={isFull}
+                  isFullWidth
+                  testID="manage-add-player"
                 />
-              ))}
-            </Card>
+                <Button
+                  label={t('admin.manage.addGuest')}
+                  onPress={openGuest}
+                  variant="secondary"
+                  icon="add"
+                  isDisabled={isFull}
+                  isFullWidth
+                  testID="manage-add-guest"
+                />
+                <Button
+                  label={t('admin.manage.addCoach')}
+                  onPress={openCoach}
+                  variant="secondary"
+                  icon="add"
+                  isDisabled={isFull}
+                  isFullWidth
+                  testID="manage-add-coach"
+                />
+              </View>
+
+              {isFull ? (
+                <Text variant="small" tone="warning" testID="manage-full">
+                  {t('admin.error.sessionFull')}
+                </Text>
+              ) : null}
+
+              {roster.isPending ? (
+                <SkeletonCard testID="roster-loading" />
+              ) : roster.isError ? (
+                <ErrorState
+                  message={t(sessionErrorMessageKey(roster.error))}
+                  onRetry={refetch}
+                  isRetrying={roster.isFetching}
+                  testID="roster-error"
+                />
+              ) : entries.length === 0 ? (
+                <EmptyState message={t('admin.manage.empty')} testID="roster-empty" />
+              ) : (
+                <Card>
+                  {entries.map((entry) => (
+                    <PlayerRow
+                      key={entry.bookingId}
+                      name={entry.displayName}
+                      tier={entry.tier}
+                      caption={
+                        entry.kind === 'guest'
+                          ? t('admin.manage.guestLabel')
+                          : entry.kind === 'coach'
+                            ? t('admin.manage.coachLabel')
+                            : undefined
+                      }
+                      trailing={<PaymentMethodChip method={entry.paymentMethod} />}
+                      onPress={() => setActionsFor(entry)}
+                      testID={`roster-row-${entry.bookingId}`}
+                    />
+                  ))}
+                </Card>
+              )}
+            </View>
           )}
-        </View>
-      )}
 
-      <AddPlayerSheet
-        isVisible={openSheet === 'player'}
-        sessionId={session.id}
-        onClose={closeSheet}
-      />
-      <AddGuestSheet
-        isVisible={openSheet === 'guest'}
-        sessionId={session.id}
-        sessionPriceFils={session.priceFils}
-        onClose={closeSheet}
-      />
-      <AddCoachSheet
-        isVisible={openSheet === 'coach'}
-        sessionId={session.id}
-        onClose={closeSheet}
-      />
+          <AddPlayerSheet
+            isVisible={openSheet === 'player'}
+            sessionId={session.id}
+            onClose={closeSheet}
+          />
+          <AddGuestSheet
+            isVisible={openSheet === 'guest'}
+            sessionId={session.id}
+            sessionPriceFils={session.priceFils}
+            onClose={closeSheet}
+          />
+          <AddCoachSheet
+            isVisible={openSheet === 'coach'}
+            sessionId={session.id}
+            onClose={closeSheet}
+          />
 
-      <RemoveBookingDialog
-        entry={removing}
-        sessionId={session.id}
-        sessionStartsAt={session.startsAt}
-        now={nowInAmman()}
-        onClose={closeRemove}
-      />
+          <RemoveBookingDialog
+            entry={removing}
+            sessionId={session.id}
+            sessionStartsAt={session.startsAt}
+            now={nowInAmman()}
+            onClose={closeRemove}
+          />
 
-      <RowActionsSheet
-        entry={actionsFor}
-        onClose={closeActions}
-        onSelectMove={selectMove}
-        onSelectChangeTier={selectChangeTier}
-        onSelectRemove={selectRemove}
-      />
-      <MoveBookingSheet entry={moving} sourceSession={session} onClose={closeMove} />
-      <ChangeTierSheet entry={changingTier} onClose={closeChangeTier} />
-    </ScrollView>
+          <RowActionsSheet
+            entry={actionsFor}
+            onClose={closeActions}
+            onSelectMove={selectMove}
+            onSelectChangeTier={selectChangeTier}
+            onSelectRemove={selectRemove}
+          />
+          <MoveBookingSheet entry={moving} sourceSession={session} onClose={closeMove} />
+          <ChangeTierSheet entry={changingTier} onClose={closeChangeTier} />
+        </ScrollView>
+      </View>
+    </GestureDetector>
   );
 };
 

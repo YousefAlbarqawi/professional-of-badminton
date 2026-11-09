@@ -2,7 +2,7 @@
  * Session manage, players tab. BUILD-SPEC 15.2.
  *
  * The roster, the three add flows and the remove with its credit prompt. The
- * prompt is the case worth reading: D26 keeps the credit inside three hours
+ * prompt is the case worth reading: D26 keeps the credit inside one hour
  * and D25 returns it outside, and 8.3 lets the coach do the opposite of
  * whichever applies, so the dialog offers both and defaults to the rule.
  */
@@ -470,8 +470,8 @@ describe('removing somebody', () => {
     });
   });
 
-  it('asks about the credit on a credit booking, defaulting to returning it outside three hours', async () => {
-    // D25: cancelled more than 3 hours out, the credit comes back.
+  it('asks about the credit on a credit booking, defaulting to returning it outside one hour', async () => {
+    // D25: cancelled more than 1 hour out, the credit comes back.
     const screen = await renderScreen();
 
     await fireEvent.press(screen.getByTestId('roster-row-b3'));
@@ -489,8 +489,8 @@ describe('removing somebody', () => {
     });
   });
 
-  it('defaults to keeping the credit inside three hours. D26', async () => {
-    setup({ now: new Date(START.getTime() - 2 * HOUR) });
+  it('defaults to keeping the credit inside one hour. D26', async () => {
+    setup({ now: new Date(START.getTime() - 0.5 * HOUR) });
 
     const screen = await renderScreen();
 
@@ -506,13 +506,13 @@ describe('removing somebody', () => {
   });
 
   it('lets the coach override either way. 8.3', async () => {
-    setup({ now: new Date(START.getTime() - 2 * HOUR) });
+    setup({ now: new Date(START.getTime() - 0.5 * HOUR) });
 
     const screen = await renderScreen();
 
     await fireEvent.press(screen.getByTestId('roster-row-b3'));
     await fireEvent.press(screen.getByTestId('row-action-remove'));
-    // Inside three hours the alternative is to hand it back anyway.
+    // Inside one hour the alternative is to hand it back anyway.
     await fireEvent.press(screen.getByTestId('remove-credit-alternative'));
 
     expect(mockRemove.mock.calls[0]?.[0]).toEqual({

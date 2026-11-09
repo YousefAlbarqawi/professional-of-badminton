@@ -20,6 +20,7 @@ import type { Fils, Locale } from '@/lib/money';
 import { parseInstant } from '@/lib/time';
 
 import { SessionCourtBoardTab } from '../SessionCourtBoardTab';
+import type { BoardDragScroll } from '../useBoardDragScroll';
 
 jest.mock('@/lib/supabase');
 
@@ -168,13 +169,24 @@ function setup({ roster = ROSTER, board = lineup() }: Setup = {}): void {
 }
 
 const onCancelSession = jest.fn();
+const dragScroll: BoardDragScroll = {
+  scrollDelta: { value: 0 } as BoardDragScroll['scrollDelta'],
+  scrollGestureRef: { current: undefined },
+  begin: jest.fn(),
+  updateFinger: jest.fn(),
+  end: jest.fn(),
+};
 
 async function render(
   locale: Locale = 'en',
   sessionOverrides: Partial<Session> = {},
 ): Promise<RenderResult> {
   return renderWithProviders(
-    <SessionCourtBoardTab session={session(sessionOverrides)} onCancelSession={onCancelSession} />,
+    <SessionCourtBoardTab
+      session={session(sessionOverrides)}
+      onCancelSession={onCancelSession}
+      dragScroll={dragScroll}
+    />,
     { locale },
   );
 }

@@ -13,8 +13,10 @@
  * begins with a hold, and two hold gestures competing for the same pixels is a
  * board that locks itself when the coach meant to move somebody.
  */
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import type { GestureType } from 'react-native-gesture-handler';
+import type { SharedValue } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/primitives';
@@ -34,8 +36,13 @@ export interface CourtCardProps {
   selectedBookingId: string | null;
   onToggleLock: () => void;
   onPressPlayer: (bookingId: string) => void;
-  onDragStart: () => void;
+  /** False when another tile already holds the drag. */
+  onDragStart: (bookingId: string) => boolean;
+  onDragMove: (y: number) => void;
+  onDragEnd: () => void;
   onDrop: (bookingId: string, x: number, y: number) => void;
+  scrollDelta: SharedValue<number>;
+  scrollGestureRef: React.RefObject<GestureType | undefined>;
   registerNode: (bookingId: string, node: View | null) => void;
   testID?: string;
 }
@@ -50,17 +57,30 @@ export const CourtCard: React.FC<CourtCardProps> = ({
   onToggleLock,
   onPressPlayer,
   onDragStart,
+  onDragMove,
+  onDragEnd,
   onDrop,
+  scrollDelta,
+  scrollGestureRef,
   registerNode,
   testID,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
   const rowDirection = boardRowDirection(theme.isRTL);
+  // zIndex only orders siblings, so the tile's own is not enough to carry it
+  // over the courts below: its row and its card have to rise with it.
+  const [draggingTeam, setDraggingTeam] = useState<1 | 2 | null>(null);
 
   const renderTeam = useCallback(
     (players: readonly BoardPlayer[], team: 1 | 2) => (
-      <View style={{ flexDirection: rowDirection, gap: theme.spacing.sm }}>
+      <View
+        style={{
+          flexDirection: rowDirection,
+          gap: theme.spacing.sm,
+          zIndex: draggingTeam === team ? 1 : 0,
+        }}
+      >
         {players.map((player) => (
           <CourtTile
             key={player.bookingId}
@@ -73,8 +93,19 @@ export const CourtCard: React.FC<CourtCardProps> = ({
               team,
             })}
             onPress={() => onPressPlayer(player.bookingId)}
-            onDragStart={onDragStart}
+            onDragStart={() => {
+              const didStart = onDragStart(player.bookingId);
+              if (didStart) setDraggingTeam(team);
+              return didStart;
+            }}
+            onDragMove={onDragMove}
+            onDragEnd={() => {
+              setDraggingTeam(null);
+              onDragEnd();
+            }}
             onDrop={(x, y) => onDrop(player.bookingId, x, y)}
+            scrollDelta={scrollDelta}
+            scrollGestureRef={scrollGestureRef}
             registerNode={(node) => registerNode(player.bookingId, node)}
             testID={`court-tile-${player.bookingId}`}
           />
@@ -83,12 +114,17 @@ export const CourtCard: React.FC<CourtCardProps> = ({
     ),
     [
       courtNumber,
+      draggingTeam,
       isLocked,
+      onDragEnd,
+      onDragMove,
       onDragStart,
       onDrop,
       onPressPlayer,
       registerNode,
       rowDirection,
+      scrollDelta,
+      scrollGestureRef,
       selectedBookingId,
       t,
       theme.spacing.sm,
@@ -105,6 +141,7 @@ export const CourtCard: React.FC<CourtCardProps> = ({
         borderColor: isLocked ? theme.colors.accent : theme.colors.border,
         padding: theme.spacing.md,
         gap: theme.spacing.sm,
+        zIndex: draggingTeam === null ? 0 : 1,
       }}
     >
       <Pressable

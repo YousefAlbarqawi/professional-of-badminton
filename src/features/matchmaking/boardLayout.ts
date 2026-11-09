@@ -47,3 +47,20 @@ export function findDropTarget(
   }
   return null;
 }
+
+/** How close to the top or bottom of the list a drag starts it scrolling. */
+const EDGE_SCROLL_ZONE = 72;
+const EDGE_SCROLL_MAX_SPEED = 900;
+
+/**
+ * Pixels per second the list should scroll for a finger at window height `y`,
+ * negative for up. Faster the deeper into the edge zone, and flat out past it.
+ */
+export function edgeScrollSpeed(y: number, top: number, bottom: number): number {
+  if (bottom <= top) return 0;
+  const intoTop = top + EDGE_SCROLL_ZONE - y;
+  if (intoTop > 0) return -EDGE_SCROLL_MAX_SPEED * Math.min(1, intoTop / EDGE_SCROLL_ZONE);
+  const intoBottom = y - (bottom - EDGE_SCROLL_ZONE);
+  if (intoBottom > 0) return EDGE_SCROLL_MAX_SPEED * Math.min(1, intoBottom / EDGE_SCROLL_ZONE);
+  return 0;
+}

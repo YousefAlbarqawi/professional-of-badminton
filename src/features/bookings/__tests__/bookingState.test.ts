@@ -2,7 +2,7 @@
  * The rules My Bookings and booking detail draw from. BUILD-SPEC 14.9, 14.10,
  * D23, D24, 5.2.
  *
- * The three hour boundary is tested here at 2h59m and 3h01m, exactly as 19.1
+ * The one hour boundary is tested here at 59m and 1h01m, exactly as 19.1
  * asks — and again against the real server in supabase/tests/cancelBooking.
  * The server is the authority (5.1); this copy decides which button he sees,
  * and the two must agree or the button will lie.
@@ -43,19 +43,19 @@ function booking(overrides: {
   };
 }
 
-describe('canCancel, the three hour boundary', () => {
-  it('allows it three hours and one minute before start', () => {
-    expect(canCancel(booking({ startsInMinutes: 181 }), NOW)).toBe(true);
+describe('canCancel, the one hour boundary', () => {
+  it('allows it one hour and one minute before start', () => {
+    expect(canCancel(booking({ startsInMinutes: 61 }), NOW)).toBe(true);
   });
 
-  it('refuses it two hours and fifty-nine minutes before start', () => {
-    expect(canCancel(booking({ startsInMinutes: 179 }), NOW)).toBe(false);
+  it('refuses it fifty-nine minutes before start', () => {
+    expect(canCancel(booking({ startsInMinutes: 59 }), NOW)).toBe(false);
   });
 
-  it('refuses it at exactly three hours, where the client is the stricter of the two', () => {
+  it('refuses it at exactly one hour, where the client is the stricter of the two', () => {
     // The one instant where the two sides of D23 differ. `isWithinCancellationWindow`
     // (phase 0) is `now < cutoff`; `cancel_own_booking` is
-    // `now() > starts_at - interval '3 hours'`, which still allows the instant
+    // `now() > starts_at - interval '1 hour'`, which still allows the instant
     // itself. So for one millisecond the button is hidden on a cancellation
     // the server would have accepted.
     //
@@ -63,7 +63,7 @@ describe('canCancel, the three hour boundary', () => {
     // never offers a button the server will refuse, which is the failure that
     // would be visible to a player. Asserted rather than corrected so the
     // difference is recorded rather than discovered.
-    expect(canCancel(booking({ startsInMinutes: 180 }), NOW)).toBe(false);
+    expect(canCancel(booking({ startsInMinutes: 60 }), NOW)).toBe(false);
   });
 
   it('refuses a booking he has already cancelled', () => {
@@ -88,12 +88,12 @@ describe('canCancel, the three hour boundary', () => {
 
 describe('isCancellationTooLate', () => {
   it('is the state that gets 9.2’s WhatsApp copy', () => {
-    // D24: inside the last three hours only the coach can remove him.
-    expect(isCancellationTooLate(booking({ startsInMinutes: 179 }), NOW)).toBe(true);
+    // D24: inside the last hour only the coach can remove him.
+    expect(isCancellationTooLate(booking({ startsInMinutes: 59 }), NOW)).toBe(true);
   });
 
   it('is false while he can still cancel himself', () => {
-    expect(isCancellationTooLate(booking({ startsInMinutes: 181 }), NOW)).toBe(false);
+    expect(isCancellationTooLate(booking({ startsInMinutes: 61 }), NOW)).toBe(false);
   });
 
   it('is false once the session is over, which is a different state', () => {
@@ -102,7 +102,7 @@ describe('isCancellationTooLate', () => {
 
   it('is false on a cancelled session', () => {
     expect(
-      isCancellationTooLate(booking({ startsInMinutes: 60, sessionStatus: 'cancelled' }), NOW),
+      isCancellationTooLate(booking({ startsInMinutes: 30, sessionStatus: 'cancelled' }), NOW),
     ).toBe(false);
   });
 });

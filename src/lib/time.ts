@@ -18,7 +18,7 @@
  * and for avoiding pointless round trips; every deadline is validated again in
  * Postgres so that a phone with a wrong clock cannot book after the cutoff.
  */
-import { addDays, endOfDay, parseISO, startOfDay, subHours } from 'date-fns';
+import { addDays, endOfDay, parseISO, startOfDay, subHours, subMinutes } from 'date-fns';
 import { formatInTimeZone, fromZonedTime, toZonedTime } from 'date-fns-tz';
 
 import type { Locale } from './money';
@@ -29,10 +29,10 @@ export const TZ = 'Asia/Amman';
 export const BOOKING_WINDOW_DAYS = 5;
 
 /** Reservations close this long before start. D21. */
-const RESERVATION_CUTOFF_HOURS = 1;
+const RESERVATION_CUTOFF_MINUTES = 30;
 
 /** A player may cancel his own booking until this long before start. D23. */
-const CANCELLATION_CUTOFF_HOURS = 3;
+const CANCELLATION_CUTOFF_HOURS = 1;
 
 /** The review window, after which a session locks permanently. D39. */
 export const REVIEW_WINDOW_DAYS = 7;
@@ -107,12 +107,12 @@ export function bookingWindowEnd(now: Date): Date {
   return ammanEndOfDay(addDays(ammanStartOfDay(now), BOOKING_WINDOW_DAYS - 1));
 }
 
-/** Reservations close one hour before the session starts. D21. */
+/** Reservations close thirty minutes before the session starts. D21. */
 export function reservationCutoff(startsAt: Date): Date {
-  return subHours(startsAt, RESERVATION_CUTOFF_HOURS);
+  return subMinutes(startsAt, RESERVATION_CUTOFF_MINUTES);
 }
 
-/** A player may cancel until three hours before the session starts. D23. */
+/** A player may cancel until one hour before the session starts. D23. */
 export function cancellationCutoff(startsAt: Date): Date {
   return subHours(startsAt, CANCELLATION_CUTOFF_HOURS);
 }
@@ -344,13 +344,7 @@ export function formatClockTime(clock: string, locale: Locale): string {
 }
 
 export type WeekdayKey =
-  | 'sunday'
-  | 'monday'
-  | 'tuesday'
-  | 'wednesday'
-  | 'thursday'
-  | 'friday'
-  | 'saturday';
+  'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday';
 
 const WEEKDAY_KEYS: readonly WeekdayKey[] = [
   'sunday',

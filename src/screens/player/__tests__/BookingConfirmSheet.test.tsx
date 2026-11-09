@@ -401,7 +401,7 @@ describe('the lost race', () => {
     const screen = await renderSheet({ error: { message: 'booking_window_closed' } });
 
     expect(screen.queryByTestId('booking-full')).toBeNull();
-    expect(screen.getByText('Booking closed 15 minutes before the session.')).toBeTruthy();
+    expect(screen.getByText('Booking closed 30 minutes before the session.')).toBeTruthy();
   });
 
   it('offers WhatsApp beside a failure, per D72', async () => {

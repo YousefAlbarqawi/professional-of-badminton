@@ -80,6 +80,7 @@ import {
   swapRefusal,
 } from './courtBoardInteraction';
 import { PairingRulesSheet } from './PairingRulesSheet';
+import type { BoardDragScroll } from './useBoardDragScroll';
 
 /** session_instances' own CHECK. */
 const MAX_ROTATIONS = 10;
@@ -91,6 +92,7 @@ export interface SessionCourtBoardTabProps {
   session: Session;
   /** 13.7's empty state: "Empty state with a Cancel session button." 15.5. */
   onCancelSession: () => void;
+  dragScroll: BoardDragScroll;
 }
 
 /** 13.9: "available for 10 seconds as a toast action". */
@@ -106,6 +108,7 @@ interface BoardToast {
 export const SessionCourtBoardTab: React.FC<SessionCourtBoardTabProps> = ({
   session,
   onCancelSession,
+  dragScroll,
 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -130,6 +133,9 @@ export const SessionCourtBoardTab: React.FC<SessionCourtBoardTabProps> = ({
 
   const tileNodes = useRef(new Map<string, View>()).current;
   const tileRects = useRef(new Map<string, TileRect>()).current;
+  // The scrolling second finger can rest on another tile long enough to start
+  // a drag of its own, so only one tile may hold the drag at a time.
+  const draggingBookingId = useRef<string | null>(null);
   // 13.8's automatic rebuild must happen once per empty board, not once per
   // render. Without this a failing save would retry forever.
   const generatedFor = useRef<string | null>(null);
@@ -253,21 +259,39 @@ export const SessionCourtBoardTab: React.FC<SessionCourtBoardTabProps> = ({
 
   // Measured once when the drag begins rather than on release: by then the
   // dragged tile has moved, and a hit test wants where everything started.
-  const onDragStart = useCallback((): void => {
-    tileRects.clear();
-    for (const [bookingId, node] of tileNodes) {
-      node.measureInWindow((x, y, width, height) => {
-        tileRects.set(bookingId, { x, y, width, height });
-      });
-    }
-  }, [tileNodes, tileRects]);
+  const onDragStart = useCallback(
+    (draggedBookingId: string): boolean => {
+      if (draggingBookingId.current !== null) return false;
+      draggingBookingId.current = draggedBookingId;
+
+      tileRects.clear();
+      for (const [bookingId, node] of tileNodes) {
+        node.measureInWindow((x, y, width, height) => {
+          tileRects.set(bookingId, { x, y, width, height });
+        });
+      }
+      dragScroll.begin();
+      return true;
+    },
+    [dragScroll, tileNodes, tileRects],
+  );
+
+  const onDragEnd = useCallback((): void => {
+    draggingBookingId.current = null;
+    dragScroll.end();
+  }, [dragScroll]);
 
   const onDrop = useCallback(
     (draggedBookingId: string, x: number, y: number): void => {
-      const target = findDropTarget(tileRects, x, y, draggedBookingId);
+      const target = findDropTarget(
+        tileRects,
+        x,
+        y + dragScroll.scrollDelta.value,
+        draggedBookingId,
+      );
       if (target !== null) attemptSwap(draggedBookingId, target);
     },
-    [attemptSwap, tileRects],
+    [attemptSwap, dragScroll, tileRects],
   );
 
   const toggleLock = useCallback(
@@ -449,7 +473,11 @@ export const SessionCourtBoardTab: React.FC<SessionCourtBoardTabProps> = ({
             onToggleLock={() => toggleLock(court.courtNumber, lockedSet.has(court.courtNumber))}
             onPressPlayer={onPressPlayer}
             onDragStart={onDragStart}
+            onDragMove={dragScroll.updateFinger}
+            onDragEnd={onDragEnd}
             onDrop={onDrop}
+            scrollDelta={dragScroll.scrollDelta}
+            scrollGestureRef={dragScroll.scrollGestureRef}
             registerNode={registerNode}
             testID={`court-card-${court.courtNumber}`}
           />

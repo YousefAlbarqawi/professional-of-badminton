@@ -138,14 +138,14 @@ describe('bookingWindowEnd', () => {
 
 describe('reservationCutoff', () => {
   it('is one hour before the session starts', () => {
-    expect(reservationCutoff(SESSION_START).toISOString()).toBe('2026-08-22T15:00:00.000Z');
+    expect(reservationCutoff(SESSION_START).toISOString()).toBe('2026-08-22T15:30:00.000Z');
   });
 
-  it('is open at 1h01m out and closed at 59m out', () => {
-    const oneHourOneMinuteOut = new Date('2026-08-22T14:59:00.000Z');
-    const fiftyNineMinutesOut = new Date('2026-08-22T15:01:00.000Z');
-    expect(isWithinReservationWindow(SESSION_START, oneHourOneMinuteOut)).toBe(true);
-    expect(isWithinReservationWindow(SESSION_START, fiftyNineMinutesOut)).toBe(false);
+  it('is open at 31m out and closed at 29m out', () => {
+    const thirtyOneMinutesOut = new Date('2026-08-22T15:29:00.000Z');
+    const twentyNineMinutesOut = new Date('2026-08-22T15:31:00.000Z');
+    expect(isWithinReservationWindow(SESSION_START, thirtyOneMinutesOut)).toBe(true);
+    expect(isWithinReservationWindow(SESSION_START, twentyNineMinutesOut)).toBe(false);
   });
 
   it('is closed exactly on the boundary', () => {
@@ -154,16 +154,16 @@ describe('reservationCutoff', () => {
 });
 
 describe('cancellationCutoff', () => {
-  it('is three hours before the session starts', () => {
-    expect(cancellationCutoff(SESSION_START).toISOString()).toBe('2026-08-22T13:00:00.000Z');
+  it('is one hour before the session starts', () => {
+    expect(cancellationCutoff(SESSION_START).toISOString()).toBe('2026-08-22T15:00:00.000Z');
   });
 
-  it('allows cancellation at 3h01m and refuses it at 2h59m', () => {
+  it('allows cancellation at 1h01m and refuses it at 59m', () => {
     // The exact boundary pair section 19.1 asks for.
-    const threeHoursOneMinute = new Date('2026-08-22T12:59:00.000Z');
-    const twoHoursFiftyNine = new Date('2026-08-22T13:01:00.000Z');
-    expect(isWithinCancellationWindow(SESSION_START, threeHoursOneMinute)).toBe(true);
-    expect(isWithinCancellationWindow(SESSION_START, twoHoursFiftyNine)).toBe(false);
+    const oneHourOneMinute = new Date('2026-08-22T14:59:00.000Z');
+    const fiftyNineMinutes = new Date('2026-08-22T15:01:00.000Z');
+    expect(isWithinCancellationWindow(SESSION_START, oneHourOneMinute)).toBe(true);
+    expect(isWithinCancellationWindow(SESSION_START, fiftyNineMinutes)).toBe(false);
   });
 
   it('is closed exactly on the boundary', () => {
@@ -191,12 +191,12 @@ describe('a device clock that is wrong', () => {
     // a phone reporting the wrong time can only mislead its own UI. The server
     // re-validates with its own clock. Section 5.1.
     const phoneIsFourHoursSlow = new Date('2026-08-22T11:00:00.000Z');
-    const truth = new Date('2026-08-22T15:00:00.000Z');
+    const truth = new Date('2026-08-22T15:30:00.000Z');
 
     expect(isWithinReservationWindow(SESSION_START, phoneIsFourHoursSlow)).toBe(true);
     expect(isWithinReservationWindow(SESSION_START, truth)).toBe(false);
     // The cutoff itself never moved.
-    expect(reservationCutoff(SESSION_START).toISOString()).toBe('2026-08-22T15:00:00.000Z');
+    expect(reservationCutoff(SESSION_START).toISOString()).toBe('2026-08-22T15:30:00.000Z');
   });
 });
 
