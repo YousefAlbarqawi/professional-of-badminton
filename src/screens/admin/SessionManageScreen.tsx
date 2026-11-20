@@ -30,7 +30,10 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { OccupancyBar, PaymentMethodChip, PlayerRow } from '@/components/domain';
 import { Button, Card, Chip, SegmentedControl, SkeletonCard, Text } from '@/components/primitives';
 import { EmptyState, ErrorState } from '@/components/states';
+import { bookingErrorMessageKey } from '@/features/bookings/errors';
+import { useCoachJoinSession } from '@/features/bookings/mutations';
 import { useSessionRoster } from '@/features/bookings/queries';
+import { useMyProfile } from '@/features/players/queries';
 import type { RosterEntry } from '@/features/bookings/types';
 import { sessionErrorMessageKey } from '@/features/sessions/errors';
 import { useSession } from '@/features/sessions/queries';
@@ -117,6 +120,8 @@ const SessionManageContent: React.FC<{
   const theme = useTheme();
 
   const roster = useSessionRoster(session.id);
+  const me = useMyProfile();
+  const joinAsCoach = useCoachJoinSession();
   const {
     controller: dragScroll,
     secondFingerGesture,
@@ -168,6 +173,9 @@ const SessionManageContent: React.FC<{
   const openPlayer = useCallback((): void => setOpenSheet('player'), []);
   const openGuest = useCallback((): void => setOpenSheet('guest'), []);
   const openCoach = useCallback((): void => setOpenSheet('coach'), []);
+  const joinSelf = useCallback((): void => {
+    joinAsCoach.mutate(session.id);
+  }, [joinAsCoach, session.id]);
 
   const closeActions = useCallback((): void => setActionsFor(null), []);
   const closeMove = useCallback((): void => setMoving(null), []);
@@ -193,6 +201,8 @@ const SessionManageContent: React.FC<{
   // D30: capacity is hard, so the header says how close to it he is and the
   // add buttons stop when it is reached. The server refuses either way.
   const isFull = entries.length >= session.occupancy.capacity;
+  const isHeadCoach = me.data?.role === 'coach';
+  const hasJoined = me.data !== undefined && entries.some((entry) => entry.playerId === me.data.id);
 
   return (
     <GestureDetector gesture={secondFingerGesture}>
@@ -275,6 +285,22 @@ const SessionManageContent: React.FC<{
               targets is read once and hit thereafter — and the plus says what
               all three do without depending on the label. */}
               <View style={{ gap: theme.spacing.sm }}>
+                {isHeadCoach ? (
+                  <Button
+                    label={t(hasJoined ? 'admin.manage.joinedAsCoach' : 'admin.manage.joinAsCoach')}
+                    onPress={joinSelf}
+                    icon={hasJoined ? 'checkmark' : 'add'}
+                    isDisabled={isFull || hasJoined}
+                    isLoading={joinAsCoach.isPending}
+                    isFullWidth
+                    testID="manage-join-as-coach"
+                  />
+                ) : null}
+                {joinAsCoach.isError ? (
+                  <Text variant="small" tone="danger" testID="manage-join-error">
+                    {t(bookingErrorMessageKey(joinAsCoach.error))}
+                  </Text>
+                ) : null}
                 <Button
                   label={t('admin.manage.addPlayer')}
                   onPress={openPlayer}

@@ -349,6 +349,15 @@ describe('Arabic', () => {
 });
 
 describe('15.8 section 5, subscriptions', () => {
+  // SUBSCRIPTION expires on 2026-11-01, so the clock is held before that date.
+  beforeEach(() => {
+    jest.useFakeTimers({ now: parseInstant('2026-10-20T09:00:00Z'), advanceTimers: true });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('reads 27 after the migration flow, and the history explains it', async () => {
     // BUILD-SPEC 11.3 and this phase's stated definition of done. The number
     // is the sum of the two rows printed under it, and nothing else: 6.2 and

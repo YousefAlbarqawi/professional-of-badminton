@@ -1,11 +1,11 @@
 /**
  * Profile. BUILD-SPEC 14.12.
  *
- * What is deliberately absent matters as much as what is here: no tier, no
- * visibility level and no balance. 14.12 says so outright, D19 keeps a tier
- * away from a level 0 player, and A4 keeps balances coach-only. The query does
- * not fetch any of the three, so no future edit can put one on screen by
- * accident.
+ * What is deliberately absent matters as much as what is here: no visibility
+ * level and no balance. 14.12 says so outright and A4 keeps balances
+ * coach-only. The query does not fetch either, so no future edit can put one
+ * on screen by accident. The player's own tier is shown, whatever his
+ * visibility level (D19).
  *
  * The credits summary card 14.12 lists — "tappable through to subscriptions" —
  * is here. A30 deferred it from phase 2 because both the balance query and the
@@ -33,7 +33,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import { CreditSummaryCard } from '@/components/domain';
+import { CreditSummaryCard, TierBadge } from '@/components/domain';
 import {
   Button,
   Card,
@@ -172,6 +172,14 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           <DetailRow label={t('profile.name')} value={profile.data.fullName} />
           <DetailRow label={t('profile.email')} value={user?.email ?? ''} isLTR />
           <DetailRow label={t('profile.phone')} value={profile.data.phone ?? ''} isLTR />
+          {isStaff ? null : (
+            <View style={{ alignItems: 'flex-start', gap: theme.spacing.xs }}>
+              <Text variant="caption" tone="tertiary">
+                {t('profile.tier')}
+              </Text>
+              <TierBadge tier={profile.data.tier} testID="profile-tier" />
+            </View>
+          )}
         </View>
       </Card>
     );

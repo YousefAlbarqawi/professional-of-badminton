@@ -29,6 +29,7 @@ import {
   adminMoveBooking,
   adminRemoveBooking,
   cancelOwnBooking,
+  coachJoinSession,
   createBooking,
   joinWaitlist,
   leaveWaitlist,
@@ -132,6 +133,16 @@ export function useAddGuest(): UseMutationResult<string, Error, AddGuestInput> {
 
   return useMutation({
     mutationFn: (input: AddGuestInput) => adminAddGuest(input),
+    onSuccess: invalidate,
+  });
+}
+
+/** The head coach joins a session himself, in one tap. */
+export function useCoachJoinSession(): UseMutationResult<string, Error, string> {
+  const invalidate = useInvalidateAfterBooking();
+
+  return useMutation({
+    mutationFn: (sessionId: string) => coachJoinSession(sessionId),
     onSuccess: invalidate,
   });
 }

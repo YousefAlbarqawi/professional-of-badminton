@@ -24,6 +24,7 @@ export interface MyProfile {
   fullName: string;
   phone: string | null;
   role: Role;
+  tier: Tier | null;
   preferredLocale: Locale;
 }
 

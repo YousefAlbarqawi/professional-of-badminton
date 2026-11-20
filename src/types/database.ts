@@ -1752,6 +1752,10 @@ export type Database = {
         Args: { p_coach_id: string; p_is_paid?: boolean; p_session_id: string }
         Returns: string
       }
+      coach_join_session: {
+        Args: { p_session_id: string }
+        Returns: string
+      }
       admin_add_guest: {
         Args: {
           p_amount_fils?: number

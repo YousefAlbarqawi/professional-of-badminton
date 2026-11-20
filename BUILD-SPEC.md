@@ -285,7 +285,7 @@ Every business decision the client has made. Numbered for reference. If the code
 | D16 | Admins can do everything the coach can do **except view reports**. This includes deleting sessions, changing prices, granting subscriptions, changing visibility levels, and editing custom rates. |
 | D17 | Assistant coaches have normal app accounts, flagged as coaches. The main coach adds them to a session and marks each paid or unpaid. |
 | D18 | No player ever sees court assignments or rotations, at any visibility level. |
-| D19 | No player ever sees his own tier or anyone else's, unless his visibility level is 1 or 2. |
+| D19 | A player always sees his own tier on his profile. He never sees anyone else's tier, or his own in an attendee list, unless his visibility level is 1 or 2. |
 
 ### 3.3 Booking
 
@@ -2000,6 +2000,7 @@ Empty: "No announcements yet."
 ### 14.12 Profile
 
 - Name, email, phone
+- His own tier, shown as a tier badge (unrated if the coach has not rated him)
 - Credits summary card, tappable through to subscriptions
 - Language toggle
 - Notification permission status with a link to system settings when denied
@@ -2007,7 +2008,7 @@ Empty: "No announcements yet."
 - Sign out
 - *Delete my account*, in a muted destructive style at the bottom
 
-The profile does not show the player's tier, his visibility level, or his balance.
+The profile does not show the player's visibility level or his balance.
 
 ### 14.13 Subscriptions
 
@@ -2060,6 +2061,8 @@ The operational hub for one session. Tabs: **Players**, **Court board**, **Money
 **Add guest.** Name (required), tier (required, defaults to B), and a payment segment: *Paid* with an amount field defaulting to the session price, or *Free*. D45. A hint reads: "Free guests fill empty spots and are not counted as income."
 
 **Add coach.** Picks from profiles with `role = 'assistant_coach'`, then a paid or unpaid toggle. The card shows the daily fee and warns when that coach is already on another session the same night: "Already added tonight. The 10 JD fee is counted once."
+
+**Join as coach.** Shown only to the head coach (`role = 'coach'`), above the other buttons. One tap adds him to the session as a coach attendee (`coach_join_session`): a court slot, nothing to pay, no coaching fee, and his own tier (A+ when his profile has none). Once he is on the roster the button reads *Joined as coach* and is disabled. He is removed like any other attendee.
 
 **Court board tab.** Section 13.10.
 

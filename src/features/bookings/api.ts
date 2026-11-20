@@ -361,6 +361,15 @@ export async function adminAddGuest(input: AddGuestInput): Promise<string> {
   return data;
 }
 
+/** The head coach adds himself: free, no coaching fee, his own tier. */
+export async function coachJoinSession(sessionId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('coach_join_session', { p_session_id: sessionId });
+
+  if (error) throw error;
+
+  return data;
+}
+
 export async function adminAddCoach(input: AddCoachInput): Promise<string> {
   const { data, error } = await supabase.rpc('admin_add_coach', {
     p_session_id: input.sessionId,

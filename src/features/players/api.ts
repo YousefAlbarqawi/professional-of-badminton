@@ -2,15 +2,15 @@
  * Profile reads and writes.
  *
  * The column list is deliberately short. RLS lets a player read his whole row,
- * but 14.12 says the profile screen shows neither his tier nor his visibility
- * level nor his balance, so the app never asks for them.
+ * but 14.12 says the profile screen shows his tier and neither his visibility
+ * level nor his balance, so the app never asks for those two.
  */
 import type { Fils, Locale } from '@/lib/money';
 import { supabase } from '@/lib/supabase';
 
 import type { DirectoryPlayer, MyProfile, PlayerFilters } from './types';
 
-const PROFILE_COLUMNS = 'id, first_name, last_name, phone, role, preferred_locale' as const;
+const PROFILE_COLUMNS = 'id, first_name, last_name, phone, role, preferred_locale, tier' as const;
 
 export async function fetchMyProfile(userId: string): Promise<MyProfile> {
   const { data, error } = await supabase
@@ -28,6 +28,7 @@ export async function fetchMyProfile(userId: string): Promise<MyProfile> {
     fullName: `${data.first_name} ${data.last_name}`.trim(),
     phone: data.phone,
     role: data.role,
+    tier: data.tier,
     preferredLocale: data.preferred_locale === 'en' ? 'en' : 'ar',
   };
 }

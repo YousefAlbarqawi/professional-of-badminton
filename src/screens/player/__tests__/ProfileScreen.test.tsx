@@ -2,8 +2,8 @@
  * Profile. BUILD-SPEC 14.12.
  *
  * Half of this screen's specification is a list of things it must not show:
- * "The profile does not show the player's tier, his visibility level, or his
- * balance." D19 and A4 say the same from the other direction. The absences are
+ * "The profile does not show the player's visibility level or his balance."
+ * A4 says the same from the other direction. His own tier is shown (D19). The absences are
  * tested as deliberately as the contents.
  */
 import React from 'react';
@@ -59,6 +59,7 @@ const PROFILE: MyProfile = {
   fullName: 'Yousef Alkhatib',
   phone: '0791234567',
   role: 'player',
+  tier: 'B+',
   preferredLocale: 'en',
 };
 
@@ -111,15 +112,44 @@ describe('ProfileScreen', () => {
     expect(view.getByText(/0791234567/)).toBeTruthy();
   });
 
-  it('shows no tier, no visibility level and no balance', async () => {
+  it("shows the player's own tier", async () => {
+    const view = await renderScreen();
+    expect(view.getByTestId('profile-tier')).toBeTruthy();
+  });
+
+  it('shows an unrated badge when the coach has not rated him', async () => {
+    mockUseMyProfile.mockReturnValue({
+      isPending: false,
+      isError: false,
+      isFetching: false,
+      data: { ...PROFILE, tier: null },
+      refetch: jest.fn(),
+    });
+    const view = await renderScreen();
+    expect(view.getByTestId('profile-tier')).toBeTruthy();
+  });
+
+  it('shows no tier on a coach profile', async () => {
+    mockUseMyProfile.mockReturnValue({
+      isPending: false,
+      isError: false,
+      isFetching: false,
+      data: { ...PROFILE, role: 'coach' },
+      refetch: jest.fn(),
+    });
+    const view = await renderScreen();
+    expect(view.queryByTestId('profile-tier')).toBeNull();
+  });
+
+  it('shows no visibility level and no balance', async () => {
     const view = await renderScreen();
 
-    for (const forbidden of [/tier/i, /level/i, /balance/i, /owe/i, /A\+/, /B-/]) {
+    for (const forbidden of [/level/i, /balance/i, /owe/i]) {
       expect(view.queryByText(forbidden)).toBeNull();
     }
   });
 
-  it('never asks the server for a tier, a visibility level or a rate', () => {
+  it('never asks the server for a visibility level or a rate', () => {
     // The rule is structural, not a matter of remembering it in the JSX: the
     // shape the query returns has no field to render.
     expect(Object.keys(PROFILE).sort()).toEqual([
@@ -130,6 +160,7 @@ describe('ProfileScreen', () => {
       'phone',
       'preferredLocale',
       'role',
+      'tier',
     ]);
   });
 

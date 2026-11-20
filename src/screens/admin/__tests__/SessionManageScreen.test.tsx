@@ -35,6 +35,11 @@ jest.mock('@/features/sessions/queries', () => ({
   useAdminSchedule: () => mockUseAdminSchedule(),
 }));
 
+const mockUseMyProfile = jest.fn();
+jest.mock('@/features/players/queries', () => ({
+  useMyProfile: () => mockUseMyProfile(),
+}));
+
 const mockUseRoster = jest.fn();
 const mockUseSearch = jest.fn();
 const mockUseCoachOptions = jest.fn();
@@ -67,6 +72,7 @@ jest.mock('@/features/matchmaking/mutations', () => {
 const mockAddPlayer = jest.fn();
 const mockAddGuest = jest.fn();
 const mockAddCoach = jest.fn();
+const mockJoinAsCoach = jest.fn();
 const mockRemove = jest.fn();
 const mockMove = jest.fn();
 
@@ -83,6 +89,7 @@ jest.mock('@/features/bookings/mutations', () => {
     useAddPlayer: () => idle(mockAddPlayer),
     useAddGuest: () => idle(mockAddGuest),
     useAddCoach: () => idle(mockAddCoach),
+    useCoachJoinSession: () => idle(mockJoinAsCoach),
     useRemoveBooking: () => idle(mockRemove),
     useMoveBooking: () => idle(mockMove),
   };
@@ -225,6 +232,7 @@ function setup({ session: override, roster = ROSTER, now, searchResults = [] }: 
     refetch: jest.fn(),
   });
   mockUseCoachOptions.mockReturnValue({ data: [], isPending: false });
+  mockUseMyProfile.mockReturnValue({ data: { id: 'admin-1', role: 'admin' } });
   mockUseAdminSchedule.mockReturnValue({
     data: [],
     isPending: false,
@@ -448,6 +456,37 @@ describe('the three add buttons', () => {
     await fireEvent.press(screen.getByTestId('player-result-p11'));
     expect(screen.queryByTestId('player-add-credit')).toBeNull();
     expect(screen.queryByTestId('player-add-cash')).toBeNull();
+  });
+});
+
+describe('the head coach joining himself', () => {
+  it('is not offered to an admin', async () => {
+    const screen = await renderScreen();
+    expect(screen.queryByTestId('manage-join-as-coach')).toBeNull();
+  });
+
+  it('is offered to the head coach', async () => {
+    mockUseMyProfile.mockReturnValue({ data: { id: 'coach-1', role: 'coach' } });
+    const screen = await renderScreen();
+    expect(screen.getByTestId('manage-join-as-coach')).toBeTruthy();
+  });
+
+  it('adds him in one tap, with no sheet', async () => {
+    mockUseMyProfile.mockReturnValue({ data: { id: 'coach-1', role: 'coach' } });
+    const screen = await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('manage-join-as-coach'));
+
+    expect(mockJoinAsCoach).toHaveBeenCalledWith('s1');
+  });
+
+  it('is disabled once he is on the roster', async () => {
+    mockUseMyProfile.mockReturnValue({ data: { id: 'p1', role: 'coach' } });
+    const screen = await renderScreen();
+
+    const button = screen.getByTestId('manage-join-as-coach');
+    expect(button.props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText('Joined as coach')).toBeTruthy();
   });
 });
 

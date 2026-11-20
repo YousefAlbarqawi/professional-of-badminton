@@ -50,6 +50,7 @@ function profileFor(role: Role): MyProfile {
     fullName: 'Yousef Alkhatib',
     phone: '0791234567',
     role,
+    tier: null,
     preferredLocale: 'en',
   };
 }
