@@ -265,11 +265,11 @@ Every business decision the client has made. Numbered for reference. If the code
 
 | Weekday | Start | End | Type | Price |
 |---|---|---|---|---|
-| Sunday | 19:30 | 21:00 | standard | 6 JD |
-| Sunday | 21:00 | 22:30 | standard | 6 JD |
+| Sunday | 20:30 | 22:00 | standard | 6 JD |
+| Sunday | 22:00 | 23:30 | standard | 6 JD |
 | Tuesday | 20:30 | 23:00 | extended | 8 JD |
-| Wednesday | 19:30 | 21:00 | standard | 6 JD |
-| Wednesday | 21:00 | 22:30 | standard | 6 JD |
+| Wednesday | 20:00 | 21:30 | standard | 6 JD |
+| Wednesday | 21:30 | 23:00 | standard | 6 JD |
 | Friday | 19:00 | 20:30 | standard | 6 JD |
 
 ### 3.2 Accounts and permissions
