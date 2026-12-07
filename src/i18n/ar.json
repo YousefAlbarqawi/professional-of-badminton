@@ -200,7 +200,8 @@
     "cancelKeep": "احتفظ بمكاني",
     "waitlistJoined": "أنت الآن على قائمة الانتظار.",
     "waitlistLost": "ذهب المكان. ما زلت على القائمة.",
-    "waitlistNotify": "فعّل الإشعارات لتعرف عند توفر مكان."
+    "waitlistNotify": "فعّل الإشعارات لتعرف عند توفر مكان.",
+    "coachTag": "مدرب"
   },
   "payment": {
     "chooseMethod": "كيف ستدفع؟",
@@ -634,7 +635,9 @@
       "credits_two": "رصيدان",
       "credits_few": "{{count}} أرصدة",
       "credits_many": "{{count}} رصيدًا",
-      "credits_other": "{{count}} رصيد"
+      "credits_other": "{{count}} رصيد",
+      "free": "مجاناً، بدون رسوم",
+      "freeSub": "لا يدفع شيئاً ولا يُخصم رصيد."
     },
     "addGuest": {
       "title": "إضافة ضيف",

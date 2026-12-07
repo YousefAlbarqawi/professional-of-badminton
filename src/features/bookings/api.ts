@@ -340,6 +340,7 @@ export async function adminAddPlayer(input: AddPlayerInput): Promise<string> {
     // exactOptionalPropertyTypes: leaving the choice to D43 means omitting the
     // key, so the function's own DEFAULT NULL applies.
     ...(input.useCredit === null ? {} : { p_use_credit: input.useCredit }),
+    p_is_free: input.isFree,
   });
 
   if (error) throw error;

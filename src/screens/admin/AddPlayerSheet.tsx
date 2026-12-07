@@ -74,15 +74,19 @@ export const AddPlayerSheet: React.FC<AddPlayerSheetProps> = ({
   }, [addPlayer]);
 
   const add = useCallback(
-    (useCredit: boolean): void => {
+    (useCredit: boolean, isFree: boolean): void => {
       if (selected === null) return;
-      addPlayer.mutate({ sessionId, playerId: selected.playerId, useCredit }, { onSuccess: close });
+      addPlayer.mutate(
+        { sessionId, playerId: selected.playerId, useCredit, isFree },
+        { onSuccess: close },
+      );
     },
     [addPlayer, close, selected, sessionId],
   );
 
-  const addWithCredit = useCallback((): void => add(true), [add]);
-  const addWithCash = useCallback((): void => add(false), [add]);
+  const addWithCredit = useCallback((): void => add(true, false), [add]);
+  const addWithCash = useCallback((): void => add(false, false), [add]);
+  const addFree = useCallback((): void => add(false, true), [add]);
 
   const creditLine = useMemo((): string | null => {
     if (selected === null || selected.credits <= 0) return null;
@@ -200,6 +204,20 @@ export const AddPlayerSheet: React.FC<AddPlayerSheetProps> = ({
               </Text>
             </View>
           )}
+
+          <View style={{ gap: theme.spacing.sm }}>
+            <Button
+              label={t('admin.addPlayer.free')}
+              onPress={addFree}
+              variant="secondary"
+              isDisabled={addPlayer.isPending}
+              isFullWidth
+              testID="player-add-free"
+            />
+            <Text variant="small" tone="tertiary">
+              {t('admin.addPlayer.freeSub')}
+            </Text>
+          </View>
 
           {addPlayer.isError ? (
             <Chip

@@ -1769,6 +1769,7 @@ export type Database = {
       admin_add_player: {
         Args: {
           p_player_id: string
+          p_is_free?: boolean
           p_session_id: string
           p_use_credit?: boolean
         }
@@ -1989,6 +1990,7 @@ export type Database = {
         Returns: {
           booking_id: string
           display_name: string
+          is_coach: boolean
           is_self: boolean
           tier: Database["public"]["Enums"]["tier"]
         }[]

@@ -103,6 +103,8 @@ export interface AddPlayerInput {
   playerId: string;
   /** Null leaves the choice to D43: credit if he has one, otherwise cash. */
   useCredit: boolean | null;
+  /** Added for nothing: no credit, no cash, booked as free and waived. */
+  isFree: boolean;
 }
 
 export interface AddGuestInput {

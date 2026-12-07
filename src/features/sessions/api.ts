@@ -232,6 +232,7 @@ export async function fetchSessionAttendees(sessionId: string): Promise<Attendee
     displayName: row.display_name,
     tier: toTier(row.tier),
     isSelf: row.is_self,
+    isCoach: row.is_coach,
   }));
 }
 

@@ -81,6 +81,8 @@ export interface Attendee {
   displayName: string | null;
   tier: Tier | null;
   isSelf: boolean;
+  /** A coach or assistant coach. Shown with a tag to every viewer. */
+  isCoach: boolean;
 }
 
 /** A day's worth of sessions, for the sticky-header lists in 14.6 and 15.3. */

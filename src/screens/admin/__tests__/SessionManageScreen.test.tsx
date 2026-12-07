@@ -398,6 +398,7 @@ describe('the three add buttons', () => {
       sessionId: 's1',
       playerId: 'p9',
       useCredit: true,
+      isFree: false,
     });
   });
 
@@ -428,6 +429,7 @@ describe('the three add buttons', () => {
       sessionId: 's1',
       playerId: 'p10',
       useCredit: false,
+      isFree: false,
     });
   });
 

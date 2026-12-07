@@ -99,6 +99,34 @@ const AttendeesLevel0: React.FC<{ taken: number }> = ({ taken }) => {
   );
 };
 
+/**
+ * The coaches on the session, by name with a "Coach" tag. Every level sees
+ * them: the server returns coach rows to level 0 and level 1 viewers too.
+ */
+const CoachList: React.FC<{ coaches: Attendee[] }> = ({ coaches }) => {
+  const { t } = useTranslation();
+  const theme = useTheme();
+
+  if (coaches.length === 0) return null;
+
+  return (
+    <View testID="attendees-coaches" style={{ gap: theme.spacing.sm }}>
+      {coaches.map((coach) => (
+        <View
+          key={coach.bookingId}
+          testID={`attendee-coach-${coach.bookingId}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}
+        >
+          <Text variant="body" style={{ flex: 1 }}>
+            {coach.displayName ?? ''}
+          </Text>
+          <Chip label={t('session.coachTag')} tone="accent" />
+        </View>
+      ))}
+    </View>
+  );
+};
+
 /** Level 1. Tier badges only, strongest first, the player's own outlined. */
 const AttendeesLevel1: React.FC<{ attendees: Attendee[] }> = ({ attendees }) => {
   const theme = useTheme();
@@ -155,6 +183,7 @@ const AttendeesLevel2: React.FC<{ attendees: Attendee[] }> = ({ attendees }) => 
           <Text variant="body" style={{ flex: 1 }}>
             {attendee.displayName ?? ''}
           </Text>
+          {attendee.isCoach ? <Chip label={t('session.coachTag')} tone="accent" /> : null}
           {attendee.isSelf ? <Chip label={t('session.yourSpot')} tone="accent" /> : null}
         </View>
       ))}
@@ -339,12 +368,15 @@ interface AttendeeSectionProps {
 
 const AttendeeSection: React.FC<AttendeeSectionProps> = ({ visibility, attendees, taken }) => {
   const { t } = useTranslation();
+  const coaches = useMemo(() => attendees.filter((a) => a.isCoach), [attendees]);
+  const players = useMemo(() => attendees.filter((a) => !a.isCoach), [attendees]);
 
   if (visibility === 'level_0') {
     return (
       <Card testID="attendees">
         <Text variant="heading">{t('session.attendees')}</Text>
         <AttendeesLevel0 taken={taken} />
+        <CoachList coaches={coaches} />
         <Text variant="caption" tone="tertiary">
           {t('session.attendeesHidden')}
         </Text>
@@ -362,7 +394,10 @@ const AttendeeSection: React.FC<AttendeeSectionProps> = ({ visibility, attendees
           {t('session.attendeesEmpty')}
         </Text>
       ) : visibility === 'level_1' ? (
-        <AttendeesLevel1 attendees={attendees} />
+        <>
+          <CoachList coaches={coaches} />
+          <AttendeesLevel1 attendees={players} />
+        </>
       ) : (
         <AttendeesLevel2 attendees={attendees} />
       )}

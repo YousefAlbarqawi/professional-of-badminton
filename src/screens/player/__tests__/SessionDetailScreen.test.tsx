@@ -115,9 +115,9 @@ function session(overrides: Partial<Session> = {}): Session {
 }
 
 const ATTENDEES: Attendee[] = [
-  { bookingId: 'b1', displayName: 'Yousef Alkhatib', tier: 'B', isSelf: true },
-  { bookingId: 'b2', displayName: 'Omar Nasser', tier: 'A-', isSelf: false },
-  { bookingId: 'b3', displayName: 'Rami Haddad', tier: 'C+', isSelf: false },
+  { bookingId: 'b1', displayName: 'Yousef Alkhatib', tier: 'B', isSelf: true, isCoach: false },
+  { bookingId: 'b2', displayName: 'Omar Nasser', tier: 'A-', isSelf: false, isCoach: false },
+  { bookingId: 'b3', displayName: 'Rami Haddad', tier: 'C+', isSelf: false, isCoach: false },
 ];
 
 /** What `get_session_attendees` actually returns at each level. 7.2. */
@@ -127,7 +127,7 @@ function attendeesAtLevel(level: VisibilityLevel): Attendee[] {
     return ATTENDEES.map((attendee) => ({ ...attendee, displayName: null }));
   }
   // level_0: his own row, name and tier nulled.
-  return [{ bookingId: 'b1', displayName: null, tier: null, isSelf: true }];
+  return [{ bookingId: 'b1', displayName: null, tier: null, isSelf: true, isCoach: false }];
 }
 
 type ScreenProps = React.ComponentProps<typeof SessionDetailScreen>;

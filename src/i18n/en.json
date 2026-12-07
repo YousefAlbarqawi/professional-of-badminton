@@ -200,7 +200,8 @@
     "cancelKeep": "Keep my spot",
     "waitlistJoined": "You are on the waiting list.",
     "waitlistLost": "That spot has gone. You are still on the list.",
-    "waitlistNotify": "Turn on notifications to hear when a spot opens."
+    "waitlistNotify": "Turn on notifications to hear when a spot opens.",
+    "coachTag": "Coach"
   },
   "payment": {
     "chooseMethod": "How will you pay?",
@@ -634,7 +635,9 @@
       "credits_two": "2 credits",
       "credits_few": "{{count}} credits",
       "credits_many": "{{count}} credits",
-      "credits_other": "{{count}} credits"
+      "credits_other": "{{count}} credits",
+      "free": "Free, no charge",
+      "freeSub": "Nothing to pay. No credit is used."
     },
     "addGuest": {
       "title": "Add a guest",
